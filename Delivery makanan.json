@@ -1,0 +1,1059 @@
+{
+  "name": "Delivery makanan",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -80,
+        -512
+      ],
+      "id": "d01dc6fe-b992-4993-84f0-fd7aad89c5db",
+      "name": "Telegram Trigger",
+      "webhookId": "GENERATE_NEW_ID",
+      "credentials": {
+        "telegramApi": {
+          "id": "QcFvThThAGSNI8Uo",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.message.text }}",
+                    "rightValue": "/menu",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    },
+                    "id": "113953a4-a1eb-4bf2-8c2f-8722e8348c71"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Menu"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "0504921a-20b3-46d3-849f-2d2403d6a144",
+                    "leftValue": "={{ $json.message.text }}",
+                    "rightValue": "/order",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Order"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "ff032b40-4961-48bb-b953-6983ee06cd64",
+                    "leftValue": "={{ $json.message.text.toLowerCase() }}",
+                    "rightValue": "=nama:",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Terima order"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "f4b212dc-78f5-40c1-a25c-ba25dacc9be7",
+                    "leftValue": "={{ $json.message.text }}",
+                    "rightValue": "/cek",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Cek order"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "53fe26cc-3172-4206-8b92-a6c96d63d22a",
+                    "leftValue": "={{ $json.message.reply_to_message }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "object",
+                      "operation": "notEmpty",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Updata Status"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "Lainnya"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.3,
+      "position": [
+        144,
+        -576
+      ],
+      "id": "cc776f1d-7961-475e-94a3-c4f3ff4e32b6",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "=Halo Kak {{ $('Telegram Trigger').item.json.message.chat.first_name }}👋 \n\nSelamat datang di *Bakso Fauget* \n\nLagi lapar? Kami siap bantu antarkan Bakso paling enak buat Kakak!  Silakan ketik perintah di bawah ini: \n\n📋 */menu* - Untuk lihat daftar menu \n🛒 */order* - Untuk mulai memesan ",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        720,
+        192
+      ],
+      "id": "b6d99844-dc68-4963-86d8-d5a40892a97c",
+      "name": "Send a text message",
+      "webhookId": "GENERATE_NEW_ID",
+      "credentials": {
+        "telegramApi": {
+          "id": "QcFvThThAGSNI8Uo",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "sendPhoto",
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "file": "https://tse2.mm.bing.net/th/id/OIP.9MNnRbwo_pdsSOLfHPlexAHaKe?rs=1&pid=ImgDetMain&o=7&rm=3",
+        "additionalFields": {
+          "caption": "=Ini dia menu andalan Bakso Fauget! 🍗🔥\n\nMau pesan? Ketik */order* ya Kak!",
+          "parse_mode": "Markdown"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        432,
+        -1200
+      ],
+      "id": "02cb5850-ee76-45b0-995c-c9c5bf994d16",
+      "name": "Send a photo message",
+      "webhookId": "GENERATE_NEW_ID",
+      "credentials": {
+        "telegramApi": {
+          "id": "QcFvThThAGSNI8Uo",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "=Siap Kak! Silakan isi format di bawah ini dan kirim balik ya:\n\nNama:\nAlamat Lengkap:\nNo HP:\nPesanan: ",
+        "additionalFields": {
+          "parse_mode": "Markdown"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        432,
+        -1008
+      ],
+      "id": "5305c241-2d7f-40bd-b1f6-328ed516177d",
+      "name": "Send a text message1",
+      "webhookId": "GENERATE_NEW_ID",
+      "credentials": {
+        "telegramApi": {
+          "id": "QcFvThThAGSNI8Uo",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Kamu adalah asisten admin \"Bakso Fauget\". Tugasmu mengekstrak pesanan menjadi JSON.\n\nDAFTAR MENU RESMI (Hanya boleh pilih dari sini):\n1. BAKSO: Bakso biasa, Bakso urat, Bakso beranak, Bakso tenis, Bakso lava, Bakso komplit.\n2. TAMBAHAN: Pangsit basah, Pangsit goreng, Tahu, Lontong, Kerupuk.\n3. MINUMAN: Es teh, Teh anget, Es jeruk, Jeruk anget, Es degan, Air putih.\n\nLOGIKA DEFAULT (Jika pelanggan kurang jelas):\n- Jika minta \"Bakso\" atau \"Bakso aja\" -> Anggap \"Bakso biasa\".\n- Jika minta \"Teh\" -> Anggap \"Es teh\".\n- Jika minta \"Jeruk\" -> Anggap \"Es jeruk\".\n- Jika minta \"Pangsit\" -> Anggap \"Pangsit goreng\".\n\nINSTRUKSI UTAMA:\n1. Baca Chat Pelanggan: \"{{ $('Telegram Trigger').item.json.message.text }}\"\n2. Ekstrak: nama, alamat, no_hp, pesanan.\n3. VALIDASI PESANAN:\n   - Cek setiap item pesanan dengan DAFTAR MENU RESMI.\n   - Jika item TIDAK ADA di menu (misal: \"Nasi Goreng\", \"Ayam\"), JANGAN dimasukkan ke data.\n   - Ubah nama pesanan sesuai nama menu resmi (misal: \"baso urat\" -> \"Bakso urat\").\n4. FORMAT PESANAN: \"Nama Menu Resmi (Jumlah)\".\n   - Pisahkan dengan koma. Contoh: \"Bakso urat (2), Es teh (1)\".\n   - Jika jumlah tidak disebut, anggap (1).\n5. Jika setelah divalidasi tidak ada menu yang cocok, isi pesanan dengan \" - \".\n6. Jika data (nama/alamat/hp) tidak ada, isi dengan \" - \".\n\nOutput WAJIB HANYA JSON:\n{\n  \"nama\": \"...\",\n  \"alamat\": \"...\",\n  \"no_hp\": \"...\",\n  \"pesanan\": \"...\"\n}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        368,
+        -816
+      ],
+      "id": "3f68079c-5d10-4ad8-8a3a-c1ced0159763",
+      "name": "AI Agent",
+      "retryOnFail": true,
+      "executeOnce": false
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        448,
+        -592
+      ],
+      "id": "320724a8-ba51-45ba-bf46-9c3b10926c90",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "air0Yyqigq3h3PdP",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// 1. Ambil output teks dari AI Agent\n// Karena pake Agent, biasanya outputnya ada di property 'output' atau 'text'\nconst aiOutput = $input.item.json.output || $input.item.json.text;\n\n// 2. Ambil Info Telegram (ID & Username)\nconst chatId = $('Telegram Trigger').item.json.message.chat.id;\nconst username = $('Telegram Trigger').item.json.message.chat.username || \"Tanpa Username\";\n\n// 3. Bikin NO ORDER OTOMATIS (Format: ORD-Tanggal-JamDetik)\nconst now = new Date();\nconst tgl = String(now.getDate()).padStart(2, '0');\nconst bulan = String(now.getMonth() + 1).padStart(2, '0');\nconst jam = String(now.getHours()).padStart(2, '0');\nconst menit = String(now.getMinutes()).padStart(2, '0');\nconst detik = String(now.getSeconds()).padStart(2, '0');\n\nconst noOrder = `ORD-${tgl}${bulan}-${jam}${menit}${detik}`;\n\n// 4. Bersihkan JSON dari AI (Jaga-jaga kalau AI ngasih markdown ```json)\n// Pastikan AIOutput ada isinya\nconst cleanJson = (aiOutput || \"\").replace(/```json|```/g, '').trim();\n\ntry {\n  const parsedData = JSON.parse(cleanJson);\n  \n  // 5. GABUNGKAN DATA\n  parsedData.no_order = noOrder;\n  parsedData.id_pelanggan = `CUST-${chatId}`;\n  parsedData.username_telegram = username;\n  parsedData.tanggal_lengkap = now.toLocaleString(\"id-ID\", { timeZone: \"Asia/Jakarta\" });\n  parsedData.status = \"Sedang Diproses\"\n  \n  return { json: parsedData };\n  \n} catch (error) {\n  return { \n    json: { \n      error: \"Gagal parsing JSON\", \n      raw_output: aiOutput,\n      no_order: noOrder \n    } \n  };\n}"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        -704
+      ],
+      "id": "1178623c-5059-49a4-8bcf-e9358c7de17d",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "DeliveryBakso",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1168,
+        -800
+      ],
+      "id": "69880c15-ef0f-4098-bdb3-b84458eb68a1",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "F3m9U9RWUPPHyDC3",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "=✅ Order Masuk! No: {{ $('Code in JavaScript').item.json.no_order }}\n\n📋Pesanan: {{ $('Code in JavaScript').item.json.pesanan }}\n\nKak {{ $('Code in JavaScript').item.json.nama }}, pesanan siap diproses! Ditunggu ya... 🛵\n\n\nKakak bisa melakukan pengecekan pesanan dengan: /cek {{ $('Code in JavaScript').item.json.no_order }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1392,
+        -800
+      ],
+      "id": "558c08fd-7f2c-43e6-88fd-4d3dbaba217d",
+      "name": "Send a text message2",
+      "webhookId": "GENERATE_NEW_ID",
+      "credentials": {
+        "telegramApi": {
+          "id": "QcFvThThAGSNI8Uo",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Ambil pesan user, misal: \"/cek ORD-123\"\nconst text = $input.item.json.message.text;\n\n// Hapus \"/cek\" dan spasi, ambil sisanya\n// Hasil: \"ORD-123\"\nconst orderId = text.replace(/\\/cek/i, '').trim();\nconst pelangganId = `CUST-${$input.first().json.message.chat.id}`;\n\nreturn { json: { order_id_dicari: orderId, pelanggan_id: pelangganId } };"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        432,
+        -320
+      ],
+      "id": "02b2bc33-3bbe-4735-92cf-54aa33b32397",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "DeliveryBakso",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "no_order",
+              "lookupValue": "={{ $json.order_id_dicari }}"
+            },
+            {
+              "lookupColumn": "id_pelanggan",
+              "lookupValue": "={{ $json.pelanggan_id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        720,
+        -320
+      ],
+      "id": "b6dab32d-8213-4a33-860a-bdb8e34533fb",
+      "name": "Get row(s) in sheet",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "F3m9U9RWUPPHyDC3",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "=📦 *STATUS ORDER*\n\nHalo Kak, ini detail pesananmu:\n\n🆔 No. Order: `{{ $json.no_order }}`\n👤 Pelanggan: {{ $json.nama }}\n📋 Pesanan: {{ $json.pesanan }}\n\n📣 Status Saat Ini:\n👉 *{{ $json[\"status\"] || \"Sedang Diproses\" }}*\n\nTerima kasih sudah memesan di Bakso Fauget! 🍜",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1168,
+        -416
+      ],
+      "id": "d4c97523-4793-4dd2-a723-06f00c3eee3c",
+      "name": "Send a text message4",
+      "webhookId": "GENERATE_NEW_ID",
+      "credentials": {
+        "telegramApi": {
+          "id": "QcFvThThAGSNI8Uo",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "=📦 *STATUS ORDER*\n\n❌ Maaf, data tidak ditemukan. Pastikan Nomor Order benar atau pastikan ini adalah orderan milik Akun Anda sendiri.",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1168,
+        -224
+      ],
+      "id": "0afdbf43-05b5-4aff-9eb2-fae3873f5fc8",
+      "name": "Send a text message5",
+      "webhookId": "GENERATE_NEW_ID",
+      "credentials": {
+        "telegramApi": {
+          "id": "QcFvThThAGSNI8Uo",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "e16eb289-7f23-4d5f-8108-a2d15d6a78d3",
+              "leftValue": "={{ $json.no_order }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        944,
+        -320
+      ],
+      "id": "5e9aca05-4321-4dbb-81c7-167cad527b86",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1b5116b1-6dd3-4b4b-9d9d-a1a80e320cb2",
+              "leftValue": "={{ $json.pesanan }}",
+              "rightValue": " - ",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            },
+            {
+              "id": "e6c50d61-d6d8-40da-85e0-adfda1c1028a",
+              "leftValue": "={{ $json.nama }}",
+              "rightValue": " - ",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        944,
+        -704
+      ],
+      "id": "6440fe12-d203-40ec-9345-0d4faebb4620",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "=⚠️ Maaf order tidak Jelas atau pesanan Kosong. Tolong lakukan order ulang. \nTerimakasih",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1168,
+        -608
+      ],
+      "id": "478dc8e9-4daa-454f-89d2-a17d3296ad33",
+      "name": "Send a text message6",
+      "webhookId": "GENERATE_NEW_ID",
+      "credentials": {
+        "telegramApi": {
+          "id": "QcFvThThAGSNI8Uo",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "=ID_ADMIN",
+        "text": "=🔔 ORDER MASUK ID: {{ $('Code in JavaScript').item.json.no_order }}  Pesanan: {{ $('Code in JavaScript').item.json.pesanan }}  Reply pesan ini untuk ubah status.",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1616,
+        -800
+      ],
+      "id": "a1629bb0-0ab6-4f08-b248-93cbe3e4a48c",
+      "name": "Send a text message7",
+      "webhookId": "GENERATE_NEW_ID",
+      "credentials": {
+        "telegramApi": {
+          "id": "QcFvThThAGSNI8Uo",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "9209cdff-773f-4e10-970c-795abe96eaa9",
+              "leftValue": "={{ $json.message.chat.id }}",
+              "rightValue": ID_ADMIN,
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        432,
+        16
+      ],
+      "id": "d2971de2-6bea-4b6f-a0c8-91e503d8da47",
+      "name": "If2"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// 1. Ambil Teks dari Pesan Asli (yang di-reply)\n// Untuk mencari Nomor Order\nconst originalText = $json.message.reply_to_message.text\n\n// 2. Cari Pattern \"ORD-xxxx\"\nconst regex = /ORD-[\\d-]+/;\nconst match = originalText.match(regex);\n\n// 3. TENTUKAN STATUS OTOMATIS\n// Apapun yang diketik admin, statusnya tetap ini:\nconst statusOtomatis = \"Sudah Dikirim\"; \n\n// 4. Return Data\nif (match) {\n  return {\n    json: {\n      id_order: match[0], // Hasil: ORD-2811-123\n      status_update: statusOtomatis // Hasil: \"Sudah Dikirim\"\n    }\n  };\n} else {\n  throw new Error(\"Gagal! Tidak ketemu ID Order di pesan yang direply.\");\n}"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        -32
+      ],
+      "id": "ab1f121a-36a4-4425-a57c-71c1e838fc7e",
+      "name": "Code in JavaScript2"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "DeliveryBakso",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "status": "={{ $('Code in JavaScript2').item.json.status_update }}",
+            "no_order": "={{ $('Code in JavaScript2').item.json.id_order }}"
+          },
+          "matchingColumns": [
+            "no_order"
+          ],
+          "schema": [
+            {
+              "id": "nama",
+              "displayName": "nama",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "alamat",
+              "displayName": "alamat",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "no_hp",
+              "displayName": "no_hp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "pesanan",
+              "displayName": "pesanan",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "no_order",
+              "displayName": "no_order",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "id_pelanggan",
+              "displayName": "id_pelanggan",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "username_telegram",
+              "displayName": "username_telegram",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "tanggal_lengkap",
+              "displayName": "tanggal_lengkap",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1168,
+        -32
+      ],
+      "id": "b03445a8-f35a-421e-b08c-05735f2b09e4",
+      "name": "Append or update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "F3m9U9RWUPPHyDC3",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "DeliveryBakso",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "no_order",
+              "lookupValue": "={{ $json.id_order }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        944,
+        -32
+      ],
+      "id": "596cdbea-a982-491a-844d-018936888893",
+      "name": "Get row(s) in sheet1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "F3m9U9RWUPPHyDC3",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Get row(s) in sheet1').item.json.id_pelanggan.replace('CUST-', '') }}",
+        "text": "=📢 *UPDATE STATUS ORDER*\nHalo Kak *{{ $('Get row(s) in sheet1').item.json.nama }}*! \nPesanan kakak dengan nomor: `{{ $json.no_order }}`  \n\nStatusnya sekarang: 🚀 *{{ $json.status }}*  \n\nTerima kasih sudah menunggu!",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1392,
+        -32
+      ],
+      "id": "f3dad9c2-50d3-4126-82ad-a714f90032d7",
+      "name": "Send a text message3",
+      "webhookId": "GENERATE_NEW_ID",
+      "credentials": {
+        "telegramApi": {
+          "id": "QcFvThThAGSNI8Uo",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Send a photo message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a text message1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "If2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Send a text message2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a text message2": {
+      "main": [
+        [
+          {
+            "node": "Send a text message7",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Send a text message4",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a text message5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a text message6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If2": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript2": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append or update row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Send a text message3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet1": {
+      "main": [
+        [
+          {
+            "node": "Append or update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "1ed1d89a-b48c-46c1-b2ad-f94e6775260e",
+  "meta": {
+    "instanceId": "b1efe8664844ffcc5547269a3c458c51beebdf47202c7e23b580a60993948e8c"
+  },
+  "id": "hQ-ahYNv631oLykvmHkkS",
+  "tags": []
+}

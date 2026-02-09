@@ -1,0 +1,403 @@
+{
+  "name": "Invoice pdf to xlxs",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "triggerOn": "specificFolder",
+        "folderToWatch": {
+          "__rl": true,
+          "value": "1DJR2CPkVMzaeqkN3pWyQ-xlOHozbti8L",
+          "mode": "list",
+          "cachedResultName": "n8n",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1DJR2CPkVMzaeqkN3pWyQ-xlOHozbti8L"
+        },
+        "event": "fileCreated",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDriveTrigger",
+      "typeVersion": 1,
+      "position": [
+        -688,
+        -80
+      ],
+      "id": "3c2fa39f-d1cf-45fd-ad4a-4f0067a978fa",
+      "name": "Google Drive Trigger",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "CvvxGsWAwpW63PUL",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -464,
+        -80
+      ],
+      "id": "cf96af10-31b1-47aa-a028-d2fbd27ea720",
+      "name": "Download file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "CvvxGsWAwpW63PUL",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Ambil semua data yang masuk dari node 'parse json'\nconst items = $input.all();\n\nfor (let i = 0; i < items.length; i++) {\n  const data = items[i].json;\n  let errors = [];\n\n  // 1. Konversi data ke angka agar bisa dihitung secara matematis\n  const qty = Number(data.qty) || 0;\n  const price = Number(data.unit_price) || 0;\n  const reportedTotal = Number(data.line_total) || 0;\n\n  // 2. Validasi Matematika: Apakah Qty x Harga Satuan = Total Baris?\n  const calculatedTotal = qty * price;\n  \n  // Menggunakan selisih > 1 untuk toleransi pembulatan desimal\n  if (Math.abs(calculatedTotal - reportedTotal) > 1) {\n    errors.push(`Hitungan salah: ${qty} x ${price} seharusnya ${calculatedTotal}, tapi di PDF tertulis ${reportedTotal}`);\n  }\n\n  // 3. Validasi Kelengkapan Header\n  if (!data.invoice_no) errors.push(\"Nomor Invoice tidak ditemukan\");\n  if (!data.vendor_name) errors.push(\"Nama Vendor kosong\");\n  if (qty <= 0) errors.push(\"Kuantitas barang nol atau tidak valid\");\n\n  // 4. Masukkan Hasil Validasi ke dalam JSON\n  items[i].json.validation_status = (errors.length === 0) ? \"VALID\" : \"ERROR\";\n  items[i].json.error_details = errors.length > 0 ? errors.join(\" | \") : \"-\";\n}\n\n// Mengembalikan seluruh array yang sudah diperkaya dengan status validasi\nreturn items;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        208,
+        -80
+      ],
+      "id": "fd22f72a-2d89-4748-a2a1-cfa97e6f151a",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "resource": "document",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "text": "Peran: Anda adalah AI Document Parser profesional khusus sistem akuntansi dan kasir.\nTugas: Analisis visual invoice yang dilampirkan dan ekstrak data tabel item secara mendetail ke dalam format JSON.\n\nINSTRUKSI EKSTRAKSI:\n1. HEADER DATA: Temukan Nomor Invoice, Tanggal Invoice, dan Nama Vendor/Toko.\n2. TABLE DATA (LINE ITEMS): Baca setiap baris dalam tabel transaksi. Ambil Nama Barang, Kuantitas (Qty), Harga Satuan, dan Total per baris.\n3. FLATTENING (WAJIB): Gabungkan Header Data ke dalam SETIAP baris item. Jika ada 5 barang, maka Nomor Invoice dan Tanggal harus muncul di ke-5 objek tersebut.\n4. PEMBERSIHAN ANGKA: Hapus simbol mata uang (Rp, $, dsb) dan titik ribuan. Gunakan titik (.) hanya untuk desimal. Pastikan output Qty dan Price adalah angka murni agar bisa dihitung secara matematis.\n\nFORMAT OUTPUT JSON:\nBerikan hanya JSON Array murni tanpa penjelasan teks dan tanpa tanda ```json.\n\nCONTOH STRUKTUR:\n[\n  {\n    \"invoice_no\": \"INV123\",\n    \"date\": \"2024-05-20\",\n    \"vendor_name\": \"Toko Berkah\",\n    \"item_name\": \"Laptop Asus\",\n    \"qty\": 1,\n    \"unit_price\": 10000000,\n    \"line_total\": 10000000\n  },\n  {\n    \"invoice_no\": \"INV123\",\n    \"date\": \"2024-05-20\",\n    \"vendor_name\": \"Toko Berkah\",\n    \"item_name\": \"Mouse Wireless\",\n    \"qty\": 2,\n    \"unit_price\": 150000,\n    \"line_total\": 300000\n  }\n]",
+        "inputType": "binary",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        -240,
+        -80
+      ],
+      "id": "bc6152ed-f451-4aaa-9c2a-2f8876b1e5dd",
+      "name": "Analyze document",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "air0Yyqigq3h3PdP",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// 1. Ambil teks dengan path yang benar sesuai struktur input di layar\nconst rawContent = items[0].json.content.parts[0].text;\n\n// 2. Cek apakah rawContent ada agar tidak error lagi\nif (!rawContent) {\n  throw new Error(\"Data teks dari AI tidak ditemukan. Pastikan node sebelumnya berhasil.\");\n}\n\n// 3. Bersihkan format markdown jika ada\nconst cleanJson = rawContent.replace(/```json|```/g, \"\").trim();\n\ntry {\n  const parsedData = JSON.parse(cleanJson);\n  \n  // 4. Jika data berbentuk array, pecah menjadi item n8n agar bisa jadi baris Excel\n  if (Array.isArray(parsedData)) {\n    return parsedData.map(item => ({ json: item }));\n  } else {\n    return [{ json: parsedData }];\n  }\n} catch (error) {\n  throw new Error(\"Gagal memproses JSON: \" + error.message);\n}"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -16,
+        -80
+      ],
+      "id": "5f49dbaa-6d5e-4976-8150-52a9f36081dc",
+      "name": "parse json"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "bbd2c5e3-05bb-4991-8212-deef419d95ec",
+              "name": "No Invoice",
+              "value": "={{ $json.invoice_no }}",
+              "type": "string"
+            },
+            {
+              "id": "df81d9e3-7d30-4ff0-bf11-72b124a1fbb3",
+              "name": "Tanggal",
+              "value": "={{ $json.date }}",
+              "type": "string"
+            },
+            {
+              "id": "8273d2f9-8af9-4354-b181-cf9b0534755c",
+              "name": "Nama Vendor",
+              "value": "={{ $json.vendor_name }}",
+              "type": "string"
+            },
+            {
+              "id": "240c4b9c-8168-4ec2-a613-ea6b16238f49",
+              "name": "Item",
+              "value": "={{ $json.item_name }}",
+              "type": "string"
+            },
+            {
+              "id": "b46b7781-29c7-418f-92f7-15b254613cc7",
+              "name": "Qty",
+              "value": "={{ $json.qty }}",
+              "type": "number"
+            },
+            {
+              "id": "c162c785-9ee9-47c5-b369-95d30d254f70",
+              "name": "Harga per Item",
+              "value": "={{ $json.unit_price }}",
+              "type": "number"
+            },
+            {
+              "id": "d26345c2-5f6a-4147-9543-8b4442560a39",
+              "name": "Harga Total",
+              "value": "={{ $json.line_total }}",
+              "type": "number"
+            },
+            {
+              "id": "34fce098-dd00-4561-95ff-7bd197e1c67d",
+              "name": "validation_status",
+              "value": "={{ $json.validation_status }}",
+              "type": "string"
+            },
+            {
+              "id": "56f9f876-58f9-42a6-af17-ee1771c9d35a",
+              "name": "error_details",
+              "value": "={{ $json.error_details }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        432,
+        -80
+      ],
+      "id": "54222a4b-6495-4769-bbd1-0322e280517f",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1xL7ttHOB7RzQyDyz7533RBiVFb-ploVW-oFwm12aoJA",
+          "mode": "list",
+          "cachedResultName": "n8n",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1xL7ttHOB7RzQyDyz7533RBiVFb-ploVW-oFwm12aoJA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1xL7ttHOB7RzQyDyz7533RBiVFb-ploVW-oFwm12aoJA/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "No Invoice",
+              "displayName": "No Invoice",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Tanggal",
+              "displayName": "Tanggal",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Nama Vendor",
+              "displayName": "Nama Vendor",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Item",
+              "displayName": "Item",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Qty",
+              "displayName": "Qty",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Harga per Item",
+              "displayName": "Harga per Item",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Harga Total",
+              "displayName": "Harga Total",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "validation_status",
+              "displayName": "validation_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "error_details",
+              "displayName": "error_details",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        656,
+        -80
+      ],
+      "id": "f3337ce5-3083-456b-bfe1-a7c3cb3ec3f4",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "F3m9U9RWUPPHyDC3",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Drive Trigger": {
+      "main": [
+        [
+          {
+            "node": "Download file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file": {
+      "main": [
+        [
+          {
+            "node": "Analyze document",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze document": {
+      "main": [
+        [
+          {
+            "node": "parse json",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "parse json": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "46b93ab2-9436-4ad4-af5a-df63377f0948",
+  "meta": {
+    "instanceId": "b1efe8664844ffcc5547269a3c458c51beebdf47202c7e23b580a60993948e8c"
+  },
+  "id": "hqD1W2BhAKjYCSzMVYHeN",
+  "tags": []
+}

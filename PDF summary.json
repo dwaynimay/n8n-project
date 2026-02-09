@@ -1,0 +1,337 @@
+{
+  "name": "PDF summary",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Kamu adalah asisten otomasisasi. Tugasmu adalah membaca teks berikut dan membuat ringkasan.\n\nWajib: Keluarkan hasil jawabanmu HANYA dalam format JSON murni tanpa format Markdown (jangan pakai json ... ).\n\nStruktur JSON harus seperti ini: { \"subject\": \"Buatkan subjek email yang pendek, menarik, dan relevan dengan isi dokumen\", \"body\": \"Buatkan ringkasan poin-poin dalam format HTML sederhana (gunakan <ul>, <li>, <b>) agar rapi saat masuk email\" }\n\nTeks Dokumen: {{ $json.text }}",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        336,
+        464
+      ],
+      "id": "1a8c4710-bda3-4952-a3e7-bd6b2a13b280",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        416,
+        688
+      ],
+      "id": "f97c7dbf-3fa5-4979-bde9-d66a02c86f24",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "air0Yyqigq3h3PdP",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -560,
+        560
+      ],
+      "id": "cb96668e-ddef-47a4-bd48-156557654577",
+      "name": "Trigger dari Telegram",
+      "webhookId": "GENERATE_NEW_ID",
+      "credentials": {
+        "telegramApi": {
+          "id": "QcFvThThAGSNI8Uo",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.message.document.mime_type }}",
+                    "rightValue": "application/pdf",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "7d0fc59e-3bef-4bf4-b29c-25a7fd320166"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "pdf"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "Lainnya"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        -336,
+        560
+      ],
+      "id": "cc8ed703-2a7f-4b71-a496-5bd1c3d08fc1",
+      "name": "Pilah PDF"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Trigger dari Telegram').item.json.message.chat.id }}",
+        "text": "Tolong inputkan hanya file PDF",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -112,
+        656
+      ],
+      "id": "2dd68560-434a-4c66-b6ac-c2becc7cb5a0",
+      "name": "Error bukan PDF",
+      "webhookId": "GENERATE_NEW_ID",
+      "credentials": {
+        "telegramApi": {
+          "id": "QcFvThThAGSNI8Uo",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "fileId": "={{ $json.message.document.file_id }}",
+        "additionalFields": {
+          "mimeType": "={{ $json.message.document.mime_type }}"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -112,
+        464
+      ],
+      "id": "33a35570-9077-4ed6-b951-e0e1f5467d1c",
+      "name": "Ambil File PDF",
+      "webhookId": "GENERATE_NEW_ID",
+      "credentials": {
+        "telegramApi": {
+          "id": "QcFvThThAGSNI8Uo",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "options": {
+          "joinPages": true
+        }
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        112,
+        464
+      ],
+      "id": "eca947ad-4ce4-4e4a-af36-42b31c426d41",
+      "name": "Ambil Text Saja"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Ambil output teks dari AI\nconst aiOutput = $input.item.json.text || $input.item.json.response || $input.item.json.content || \"{}\";\n\ntry {\n  // 1. Parsing JSON dari AI\n  // Menghapus ```json jika ada\n  const cleanJsonStr = aiOutput.replace(/```json|```/g, '').trim();\n  const parsedData = JSON.parse(cleanJsonStr);\n\n  // --- BAGIAN 1: KONTEN UNTUK GMAIL (Full HTML) ---\n  // Kita biarkan apa adanya karena Gmail support semua tag\n  const bodyForGmail = parsedData.body;\n\n  // --- BAGIAN 2: KONTEN UNTUK TELEGRAM (Limited HTML) ---\n  // Telegram hanya support <b>, <i>, <u>, <s>, <a>, <code>\n  let bodyForTg = parsedData.body;\n\n  // A. Konversi Tag Struktur menjadi Teks Visual (Baris Baru / Simbol)\n  // Ubah <li> menjadi \"• \" (Titik Bullet Manual)\n  bodyForTg = bodyForTg.replace(/<li[^>]*>/gi, '• ');\n  \n  // Ubah penutup </li>, </div>, <br>, </p> menjadi Baris Baru (Enter)\n  bodyForTg = bodyForTg.replace(/<\\/li>/gi, '\\n');\n  bodyForTg = bodyForTg.replace(/<br\\s*\\/?>/gi, '\\n');\n  bodyForTg = bodyForTg.replace(/<\\/div>/gi, '\\n');\n  bodyForTg = bodyForTg.replace(/<\\/p>/gi, '\\n\\n');\n\n  // B. Hapus Tag yang DILARANG Telegram (Penyebab Error Anda)\n  // Hapus <html>, <body>, <ul>, <ol>, <head>, <title>, <span>, <p>, <div>\n  bodyForTg = bodyForTg.replace(/<\\/?(html|head|body|title|!DOCTYPE|ul|ol|div|span|p)[^>]*>/gi, '');\n\n  // C. Bersihkan Atribut pada tag yang diperbolehkan (misal <b style=\"...\"> jadi <b>)\n  // Telegram menolak tag yang punya atribut style/class\n  bodyForTg = bodyForTg.replace(/<([a-z][a-z0-9]*)[^>]*?(\\/?)>/gi, '<$1$2>');\n\n  // D. Decode HTML Entities dasar (agar &nbsp; jadi spasi)\n  bodyForTg = bodyForTg.replace(/&nbsp;/g, ' ');\n\n  // Return hasilnya\n  return {\n    json: {\n      subject: parsedData.subject,\n      gmail_content: bodyForGmail,       // Versi cantik buat Email\n      telegram_content: bodyForTg.trim() // Versi aman buat Telegram\n    }\n  };\n\n} catch (error) {\n  // Error handler jika AI gagal bikin JSON\n  return {\n    json: {\n      subject: \"Error Parsing\",\n      telegram_content: \"Gagal memproses JSON. Raw output:\\n\" + aiOutput.replace(/<[^>]*>/g, '')\n    }\n  };\n}"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        688,
+        464
+      ],
+      "id": "1af39eda-0139-42fe-8f8d-fc9f9abed94d",
+      "name": "Cleaning Json"
+    },
+    {
+      "parameters": {
+        "sendTo": "xxx@gmail.com",
+        "subject": "={{ $json.subject }}",
+        "message": "={{ $json.gmail_content }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        912,
+        464
+      ],
+      "id": "a4e3b581-ae46-47a8-9005-5dfc56e3b84c",
+      "name": "Kirim Gmail",
+      "webhookId": "GENERATE_NEW_ID",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "T0GbAgTdjGQaL6hL",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Trigger dari Telegram').item.json.message.chat.id }}",
+        "text": "=Subject: <b>{{ $('Cleaning Json').item.json.subject }}</b>\n\nIsi:\n{{ $('Cleaning Json').item.json.telegram_content }}",
+        "additionalFields": {
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1136,
+        464
+      ],
+      "id": "e0bc7eae-ad76-416d-bddc-1c6b01cdd23d",
+      "name": "Kirim Telegram",
+      "webhookId": "GENERATE_NEW_ID",
+      "credentials": {
+        "telegramApi": {
+          "id": "QcFvThThAGSNI8Uo",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Cleaning Json",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Trigger dari Telegram": {
+      "main": [
+        [
+          {
+            "node": "Pilah PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pilah PDF": {
+      "main": [
+        [
+          {
+            "node": "Ambil File PDF",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Error bukan PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ambil File PDF": {
+      "main": [
+        [
+          {
+            "node": "Ambil Text Saja",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ambil Text Saja": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cleaning Json": {
+      "main": [
+        [
+          {
+            "node": "Kirim Gmail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kirim Gmail": {
+      "main": [
+        [
+          {
+            "node": "Kirim Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "9b30e67f-e709-42d3-b5d8-91d995659ca7",
+  "meta": {
+    "instanceId": "b1efe8664844ffcc5547269a3c458c51beebdf47202c7e23b580a60993948e8c"
+  },
+  "id": "GEWyPBSxyXyEppKs5Fy0K",
+  "tags": []
+}

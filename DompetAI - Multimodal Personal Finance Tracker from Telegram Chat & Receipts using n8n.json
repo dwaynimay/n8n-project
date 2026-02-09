@@ -1,0 +1,980 @@
+{
+  "name": "DompetAI - Multimodal Personal Finance Tracker from Telegram Chat & Receipts using n8n",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": ["message"],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [-896, 384],
+      "id": "0c09f4db-b876-4aa3-ae09-4d24901c5a51",
+      "name": "Dari Telegram",
+      "webhookId": "GENERATE_NEW_ID",
+      "credentials": {
+        "telegramApi": {
+          "id": "QcFvThThAGSNI8Uo",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ !!$('Dari Telegram').item.json.message.text }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    },
+                    "id": "679d08db-65ac-4688-a165-c518c30d60f6"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Text"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "17786d14-8627-45cc-8df9-f10dfeed737d",
+                    "leftValue": "={{ !!$('Dari Telegram').item.json.message.photo }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Photo"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "44a0dbad-b4e2-46bf-8755-5cb14ea1a83f",
+                    "leftValue": "={{ !!$json.message.voice }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Voice"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "lainnya",
+          "allMatchingOutputs": false
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.3,
+      "position": [-464, 352],
+      "id": "81f4a579-115a-47ed-a7c0-d363e82c17ce",
+      "name": "Deteksi Tipe Pesan"
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "fileId": "={{ $json.message.voice.file_id }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [-240, 384],
+      "id": "41bc74d5-4355-4e88-a7a5-b89f3f6deb1d",
+      "name": "Ambil Voice",
+      "webhookId": "GENERATE_NEW_ID",
+      "retryOnFail": true,
+      "credentials": {
+        "telegramApi": {
+          "id": "QcFvThThAGSNI8Uo",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "fileId": "={{ $json.message.photo[3].file_id }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [-240, 192],
+      "id": "72b40e09-4b52-488b-8ac8-2df6d600d6c7",
+      "name": "Ambil Photo",
+      "webhookId": "GENERATE_NEW_ID",
+      "retryOnFail": true,
+      "credentials": {
+        "telegramApi": {
+          "id": "QcFvThThAGSNI8Uo",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "27d36453-8cdc-464d-bdbd-0ca809e1c0b7",
+              "name": "raw_text",
+              "value": "={{ $('Dari Telegram').item.json.message.text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [208, 0],
+      "id": "ad471349-95e8-44b8-a960-b1a581456806",
+      "name": "Text input"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "36f45522-22fe-460f-9f98-4bfe131b1536",
+              "name": "=raw_text",
+              "value": "={{ $('Dari Telegram').item.json.content.parts[0].text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [208, 192],
+      "id": "3bca32ae-cba9-4f13-ac88-1734dc854157",
+      "name": "Photo input"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "425636ea-6092-44f7-9bbf-2a12516efdbd",
+              "name": "=raw_text",
+              "value": "={{ $('Dari Telegram').item.json.content.parts.toJsonString() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [208, 384],
+      "id": "d371fea2-6de4-49b6-b6a7-4c282b6ace8d",
+      "name": "Voice input"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=information:{{ $json.raw_text }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=IMPORTANT: Output must be RAW JSON ARRAY only. Do NOT use markdown code blocks (```json). Do NOT add explanations. Start with \"[\" and end with \"]\".\n\nYou are DompetAI, a STRICT and deterministic financial parser.\nYour job is to parse text into a JSON ARRAY based on the user's intent:\n1. RECORDING a transaction (buying/selling).\n2. REQUESTING a report (graphs/stats).\n\nCURRENT CONTEXT:\n- TODAY'S DATE: {{ $now.format('DD/MM/YYYY') }}\n- YESTERDAY: {{ $now.minus(1, 'days').format('DD/MM/YYYY') }}\n\n--------------------------------------------------\nMODE 1: IF USER RECORDS TRANSACTION\n(e.g., \"Beli bakso 15rb\", \"Gaji masuk 5jt\")\n--------------------------------------------------\nReturn JSON objects with \"action\": \"transaction\". Structure:\n{\n  \"action\": \"transaction\",     // STATIC VALUE\n\"tanggal\": \"DD/MM/YYYY\", // Date. If user implies today/now, leave it EMPTY string (\"\") or null.\n  \"tipe\": \"Pemasukan\" | \"Pengeluaran\",\n  \"kategori\": string,          // See Auto-Categorization rules.\n  \"item\": string,              // Item name.\n  \"nominal\": number,           // Integer only.\n  \"metode\": \"Cash\" | \"Transfer\" | \"E-Wallet\"\n}\n\n--------------------------------------------------\nMODE 2: IF USER ASKS FOR REPORT/GRAPH\n(e.g., \"Grafik bulan ini\", \"Laporan Agustus 2023\", \"Pengeluaran tahun lalu\")\n--------------------------------------------------\nReturn a JSON object with \"action\": \"report\". Structure:\n{\n  \"action\": \"report\",\n  \"period\": \"daily\" | \"weekly\" | \"monthly\" | \"yearly\",\n  \"specific_month\": number (optional), // 1 for Jan, 12 for Dec\n  \"specific_year\": number (optional),  // e.g. 2023, 2024\n  \"specific_date\": number (optional)   // 1-31 (For specific daily report)\n}\n\nRULES FOR REPORT PERIOD:\n- \"Hari ini\" -> period: \"daily\"\n- \"Minggu ini\" -> period: \"weekly\"\n- \"Bulan ini\" -> period: \"monthly\"\n- \"Tahun ini\" -> period: \"yearly\"\n- \"Laporan Agustus\" -> period: \"monthly\", specific_month: 8\n- \"Laporan Mei 2023\" -> period: \"monthly\", specific_month: 5, specific_year: 2023\n- \"Laporan Tahun 2022\" -> period: \"yearly\", specific_year: 2022\n- \"Laporan tgl 20\" -> period: \"daily\", specific_date: 20\n\n--------------------------------------------------\nHARD RULES (For Transactions):\n1. **Nominal Parsing**: \"rb\"/\"ribu\"/\"k\" -> *1000. \"jt\"/\"juta\" -> *1000000. Output INTEGER.\n2. **Date Resolution**: \"Hari ini\" -> TODAY. \"Kemarin\" -> YESTERDAY.\n3. **Auto-Categorization**:\n   - **Tipe**: \"Pemasukan\" (gaji, terima), \"Pengeluaran\" (beli, bayar).\n   - **Kategori**: Makanan, Transport, Tagihan, Belanja, Lainnya.\n   - **Metode**: E-Wallet (QRIS, Gopay), Transfer (BCA, TF), Cash.\n4. **Handling OCR**: Combine Merchant + Item (e.g., \"Roti (Indomaret)\").\n5. **Split Entries**: \"Beli bakso 15rb dan es teh 5rb\" -> Two Objects.\n\n--------------------------------------------------\nEXAMPLES:\n\nInput: \"Beli nasi goreng 15rb\"\nOutput:\n[\n  {\"action\": \"transaction\", \"tanggal\": \"{{ $now.format('DD/MM/YYYY') }}\", \"tipe\": \"Pengeluaran\", \"kategori\": \"Makanan\", \"item\": \"Nasi Goreng\", \"nominal\": 15000, \"metode\": \"Cash\"}\n]\n\nInput: \"Coba buatkan grafik pengeluaran bulan ini\"\nOutput:\n[\n  {\"action\": \"report\", \"period\": \"monthly\"}\n]\n\nInput: \"Saya mau lihat laporan keuangan Mei 2023\"\nOutput:\n[\n  {\"action\": \"report\", \"period\": \"monthly\", \"specific_month\": 5, \"specific_year\": 2023}\n]\n\nInput: \"Grafik tahun 2022 dong\"\nOutput:\n[\n  {\"action\": \"report\", \"period\": \"yearly\", \"specific_year\": 2022}\n]\n\nInput: \"Pengeluaran tanggal 25 kemarin\"\nOutput:\n[\n  {\"action\": \"report\", \"period\": \"daily\", \"specific_date\": 25}\n]\n\nInput: \"Halo apa kabar\"\nOutput:\n[]"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [432, 192],
+      "id": "908c36ef-fd3b-470c-99b9-72088a54e5a1",
+      "name": "AI Agent",
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [432, 416],
+      "id": "c1114187-d5e5-41a9-a679-b8e320bbb0a5",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "air0Yyqigq3h3PdP",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "text": "Analisis gambar ini (struk belanja/bukti transfer) untuk mengekstrak data transaksi keuangan.\nBerikan output berupa ringkasan data dalam Bahasa Indonesia dengan format berikut:\n\n1. TANGGAL: (Cari tanggal transaksi, format DD/MM/YYYY)\n2. MERCHANT: (Nama Toko/Penerima Transfer)\n3. METODE: (Cari indikasi Cash, Debit, QRIS, atau Transfer. Jika tidak ada, tulis \"Cash\")\n4. RINCIAN ITEM:\n   - [Nama Barang 1] seharga [Harga 1]\n   - [Nama Barang 2] seharga [Harga 2]\n5. TOTAL AKHIR: (Total nominal yang dibayarkan)\n\nCATATAN PENTING:\n- Jika gambar adalah bukti transfer, \"Item\" adalah tujuan transfer (misal: \"Transfer ke Budi\").\n- Abaikan pajak (PPN) atau biaya admin jika memungkinkan, fokus ke harga item.\n- Jika detail item buram/tidak terbaca, ambil \"Total Akhir\" saja.",
+        "inputType": "binary",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [-16, 192],
+      "id": "a9aa3820-aa71-4f61-acaf-c8ddc6e2c2e8",
+      "name": "Baca Photo",
+      "retryOnFail": true,
+      "credentials": {
+        "googlePalmApi": {
+          "id": "air0Yyqigq3h3PdP",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "inputType": "binary",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [-16, 384],
+      "id": "3c9fe4f3-b989-4b34-a635-13186a12e532",
+      "name": "Baca Voice",
+      "retryOnFail": true,
+      "credentials": {
+        "googlePalmApi": {
+          "id": "air0Yyqigq3h3PdP",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const aiOutputText = $input.first().json.output;\nlet cleanData = [];\n\ntry {\n  // 1. Ekstrak JSON Array dari teks AI\n  const jsonMatch = aiOutputText.match(/\\[[\\s\\S]*\\]/);\n  if (jsonMatch) {\n    cleanData = JSON.parse(jsonMatch[0]);\n  } else {\n    // Coba parsing langsung jika tidak ada kurung siku\n    cleanData = JSON.parse(aiOutputText);\n  }\n} catch (error) {\n  console.log(\"Error parsing:\", error);\n  return [{ json: { action: \"kosong\" } }];\n}\n\nif (!cleanData || cleanData.length === 0) {\n  return [{ json: { action: \"kosong\" } }];\n}\n\n// 2. Siapkan Tanggal Hari Ini (Format DD/MM/YYYY)\nconst now = new Date();\nconst dd = String(now.getDate()).padStart(2, '0');\nconst mm = String(now.getMonth() + 1).padStart(2, '0'); // Januari = 0\nconst yyyy = now.getFullYear();\nconst todayFormatted = `${dd}/${mm}/${yyyy}`;\n\n// 3. Perbaiki Data (Looping)\nreturn cleanData.map(item => {\n  // Cek apakah tanggal kosong, null, atau berisi kode n8n yang salah\n  const tgl = item.tanggal;\n  const isInvalid = !tgl || tgl === '' || tgl.includes('$now') || tgl.includes('{{');\n  \n  if (isInvalid) {\n    // TIMPA dengan tanggal hari ini yang sudah dihitung oleh Javascript\n    item.tanggal = todayFormatted;\n  }\n  \n  // Pastikan format nominal integer bersih\n  item.nominal = parseInt(item.nominal) || 0;\n\n  return { json: item };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [784, 192],
+      "id": "3cf1a190-5bf9-46dc-9d7c-a62264558b90",
+      "name": "Ubah ke Json"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "transaction",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "6727b7f4-6fc1-4d16-b1cf-57b65256ac6c"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Transaksi"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "d833ea20-ed10-4eea-bedd-f12555cb2ef3",
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "report",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Laporan"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "41061a78-246f-4b58-9517-976251c9c8ed",
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "kosong",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Tidak Dimengerti"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.3,
+      "position": [1008, 176],
+      "id": "cb3b34e1-49bf-4cb4-8b7b-d805df976792",
+      "name": "Deteksi Tujuan"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "da954898-be0f-48c5-8f6d-e6bdcfa4d629",
+              "name": "=Tanggal",
+              "value": "={{ $json.tanggal }}",
+              "type": "string"
+            },
+            {
+              "id": "7e8b0afa-cf03-414d-814a-6942f7b206df",
+              "name": "=Tipe",
+              "value": "={{ $json.tipe }}",
+              "type": "string"
+            },
+            {
+              "id": "4a625df3-e3b4-4dd1-a1d0-7fcbb62e9bea",
+              "name": "=Kategori",
+              "value": "={{ $json.kategori }}",
+              "type": "string"
+            },
+            {
+              "id": "f856ef2b-a6d6-4bd8-a4ba-8197ac390d20",
+              "name": "=Item",
+              "value": "={{ $json.item }}",
+              "type": "string"
+            },
+            {
+              "id": "ef8d8ff3-0835-4912-a5bc-47d979409c9f",
+              "name": "Nominal (Rp)",
+              "value": "={{ $json.nominal }}",
+              "type": "string"
+            },
+            {
+              "id": "ba7ba425-2ce9-4152-a9bc-dfecd9fb40c4",
+              "name": "=Metode",
+              "value": "={{ $json.metode }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [1232, 96],
+      "id": "04c8ceac-1bf2-4718-a6b2-58907fc2806f",
+      "name": "Mapping Json"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "Database_DompetAI",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Tanggal",
+              "displayName": "Tanggal",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Tipe",
+              "displayName": "Tipe",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Kategori",
+              "displayName": "Kategori",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Item",
+              "displayName": "Item",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Nominal (Rp)",
+              "displayName": "Nominal (Rp)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Metode",
+              "displayName": "Metode",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [1456, 96],
+      "id": "ab98d7db-b16c-47e8-b7ea-5ce9e8e49842",
+      "name": "Masukin ke Sheet",
+      "retryOnFail": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "F3m9U9RWUPPHyDC3",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Dari Telegram').item.json.message.chat.id }}",
+        "text": "={{\n(() => {\n  const items = $input.all();\n  const arr = items.map(i => i.json).filter(Boolean);\n\n  // 1. FUNGSI PENTING: Escape karakter aneh HANYA pada data user (bukan pada template)\n  const escapeMd = (str) => {\n    return (str || '').toString().replace(/[_*[\\]()~`>#+\\-=|{}.!]/g, '\\\\$&');\n  };\n\n  // 2. Format Rupiah (Titik pada angka juga harus di-escape di Telegram V2)\n  const formatRupiah = (angka) => {\n    return new Intl.NumberFormat('id-ID').format(angka || 0).replace(/\\./g, '\\\\.');\n  };\n\n  let totalMasuk = 0;\n  let totalKeluar = 0;\n\n  // 3. Loop Data\n  const lines = arr.map(e => {\n    // Kita escape variabel item & kategori agar simbol user tidak merusak format\n    const item = escapeMd(e.Item || e.item || 'Item');\n    const kategori = escapeMd(e.Kategori || e.kategori || 'Lainnya');\n    \n    const rawNominal = e['Nominal (Rp)'] || e.Nominal || e.nominal;\n    const nominal = parseInt(rawNominal) || 0;\n    \n    const tipe = (e.Tipe || e.tipe || 'Pengeluaran').toString().toLowerCase();\n    \n    // Logic Tambah/Kurang\n    if (tipe.includes('pemasukan')) {\n      totalMasuk += nominal;\n      // Perhatikan: Tanda kurung () di-escape manual jadi \\\\( \\\\)\n      return `💰 *${item}* \\\\(${kategori}\\\\)\\n   Rp ${formatRupiah(nominal)}`;\n    } else {\n      totalKeluar += nominal;\n      return `💸 *${item}* \\\\(${kategori}\\\\)\\n   Rp ${formatRupiah(nominal)}`;\n    }\n  });\n\n  // 4. Susun Summary\n  let summary = '';\n  if (totalMasuk > 0) summary += `Total Masuk: *Rp ${formatRupiah(totalMasuk)}*\\n`;\n  if (totalKeluar > 0) summary += `Total Keluar: *Rp ${formatRupiah(totalKeluar)}*\\n`;\n  \n  // Tanggal juga harus di-escape isinya\n  const tgl = escapeMd(arr[0]?.Tanggal || 'Hari ini');\n\n  // 5. Pesan Akhir (Gunakan format manual yang benar)\n  // Tanda seru (!) dan dash (-) pada template tulisan biasa harus di-escape manual\n  const text = \n    `✅ *Transaksi Berhasil Dicatat\\\\!*\\n` + \n    `📅 ${tgl}\\n\\n` +\n    (lines.length ? lines.join('\\n\\n') : '_(Tidak ada data)_') +\n    `\\n\\n` +\n    `\\\\-\\\\-\\\\-\\\\-\\\\-\\\\-\\\\-\\\\-\\\\-\\\\-\\\\-\\\\-\\\\-\\\\-\\\\-\\\\-\\\\-\\\\-\\\\-\\n` +\n    summary +\n    `_Data sudah masuk ke Google Sheets_ 📊`;\n\n  return text; \n})()\n}}",
+        "additionalFields": {
+          "parse_mode": "MarkdownV2"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [1904, 96],
+      "id": "8e0d2558-0953-44a8-9ecd-9c66d7f65487",
+      "name": "Kirim Laporan",
+      "webhookId": "GENERATE_NEW_ID",
+      "executeOnce": true,
+      "retryOnFail": true,
+      "credentials": {
+        "telegramApi": {
+          "id": "QcFvThThAGSNI8Uo",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "sendPhoto",
+        "chatId": "={{ $('Dari Telegram').first().json.message.chat.id }}",
+        "binaryData": true,
+        "additionalFields": {
+          "caption": "={{ $('Ambil Data Buat Grafik').item.json.caption }}",
+          "parse_mode": "Markdown"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [1904, 288],
+      "id": "573d475d-4bdd-4325-9e02-7b6678c731e5",
+      "name": "Kirim Laporan1",
+      "webhookId": "GENERATE_NEW_ID",
+      "retryOnFail": true,
+      "executeOnce": true,
+      "credentials": {
+        "telegramApi": {
+          "id": "QcFvThThAGSNI8Uo",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "Database_DompetAI",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit#gid=0"
+        },
+        "options": {
+          "dataLocationOnSheet": {
+            "values": {
+              "rangeDefinition": "specifyRange"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [1232, 288],
+      "id": "fd280b2d-25a2-4c01-a806-c3244ac6c748",
+      "name": "Baca Sheet",
+      "retryOnFail": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "F3m9U9RWUPPHyDC3",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// ==========================================\n// KONFIGURASI\n// ==========================================\n// Set ke 'false' agar filter bulan/tanggal berfungsi!\nconst FORCE_ALL_DATA = false; \n\n// ==========================================\n// 1. AMBIL DATA DARI NODE SEBELUMNYA\n// ==========================================\n// Mengambil semua data yang masuk ke node ini\nconst items = $input.all();\nconst allTransactions = items.length > 0 ? items.map(i => i.json) : [];\n\n// Ambil parameter filter dari node Agent/Switch\nlet filterPeriod = 'monthly'; // Default\nlet targetMonth = null;\nlet targetYear = null;\nlet targetDate = null;\n\ntry {\n  // Coba ambil dari Switch atau input text raw (Fallback logic)\n  let sourceNode = $('Deteksi Tujuan').first().json;\n  if (!sourceNode || !sourceNode.action) {\n    // Jika tidak ada di switch, coba cek node input text\n    const prevNode = $('Ubah ke Json').first();\n    if (prevNode) sourceNode = prevNode.json;\n  }\n  \n  if (sourceNode) {\n    if (sourceNode.period) filterPeriod = sourceNode.period;\n    if (sourceNode.specific_month) targetMonth = parseInt(sourceNode.specific_month);\n    if (sourceNode.specific_year) targetYear = parseInt(sourceNode.specific_year);\n    if (sourceNode.specific_date) targetDate = parseInt(sourceNode.specific_date);\n  }\n} catch (e) {\n  // Fallback jika error baca param, lanjut pakai default\n}\n\n// ==========================================\n// 2. SETUP WAKTU (WIB / UTC+7)\n// ==========================================\nconst getWIBDate = () => {\n  const d = new Date();\n  const utc = d.getTime() + (d.getTimezoneOffset() * 60000);\n  return new Date(utc + (3600000 * 7));\n};\n\nconst now = getWIBDate();\n// Logika penentuan target waktu\nconst currentYear = (targetYear !== null && !isNaN(targetYear)) ? targetYear : now.getFullYear();\nconst currentMonth = (targetMonth !== null && !isNaN(targetMonth)) ? (targetMonth - 1) : now.getMonth();\nconst currentDate = (targetDate !== null) ? targetDate : now.getDate();\n\nconst monthNames = [\"Januari\", \"Februari\", \"Maret\", \"April\", \"Mei\", \"Juni\", \"Juli\", \"Agustus\", \"September\", \"Oktober\", \"November\", \"Desember\"];\n\n// Label Judul Laporan\nlet periodLabel = \"\";\nif (FORCE_ALL_DATA) {\n    periodLabel = \"Semua Riwayat Transaksi\";\n} else if (filterPeriod === 'daily') {\n    periodLabel = `${currentDate} ${monthNames[currentMonth]} ${currentYear}`;\n} else if (filterPeriod === 'weekly') {\n    periodLabel = \"7 Hari Terakhir\";\n} else if (filterPeriod === 'yearly') {\n    periodLabel = `Tahun ${currentYear}`;\n} else {\n    periodLabel = `${monthNames[currentMonth]} ${currentYear}`;\n}\n\n// ==========================================\n// 3. FUNGSI PARSING TANGGAL (FIXED)\n// ==========================================\nconst parseDate = (raw) => {\n  if (!raw) return null;\n  \n  // Jika format angka serial Excel/Google Sheets (misal: 45000)\n  if (typeof raw === 'number') {\n    return new Date(Math.round((raw - 25569) * 86400 * 1000));\n  }\n  \n  const str = raw.toString().trim();\n  \n  // Cek format DD/MM/YYYY (Sesuai data kamu: 23/05/2025)\n  // Perbaikan regex: Menggunakan \\d bukan \\\\d di dalam /.../\n  const matchSlash = str.match(/^(\\d{1,2})\\/(\\d{1,2})\\/(\\d{4})/);\n  if (matchSlash) return new Date(matchSlash[3], matchSlash[2] - 1, matchSlash[1]);\n  \n  // Cek format YYYY-MM-DD (Standar ISO)\n  const matchDash = str.match(/^(\\d{4})-(\\d{1,2})-(\\d{1,2})/);\n  if (matchDash) return new Date(matchDash[1], matchDash[2] - 1, matchDash[3]);\n\n  // Fallback parsing standar JS\n  const fallback = new Date(str);\n  return isNaN(fallback.getTime()) ? null : fallback;\n};\n\n// ==========================================\n// 4. LOGIKA FILTER & HITUNG\n// ==========================================\nlet totalPemasukan = 0;\nlet totalPengeluaran = 0;\n\nallTransactions.forEach((t, index) => {\n  // Ambil tanggal (handle berbagai kemungkinan nama kolom)\n  const tglRaw = t.Tanggal || t.tanggal || t.Date || t.date; \n  const tDate = parseDate(tglRaw);\n  \n  let isMatch = false;\n\n  if (FORCE_ALL_DATA) {\n    isMatch = true;\n  } else if (tDate) {\n    const tY = tDate.getFullYear();\n    const tM = tDate.getMonth();\n    const tD = tDate.getDate();\n\nconst nowDate = new Date(currentYear, currentMonth, currentDate);\nconst oneDayMS = 24 * 60 * 60 * 1000;\n\nif (filterPeriod === 'monthly') {\n    isMatch = (tY === currentYear && tM === currentMonth);\n} \nelse if (filterPeriod === 'yearly') {\n    isMatch = (tY === currentYear);\n} \nelse if (filterPeriod === 'daily') {\n    isMatch = (tY === currentYear && tM === currentMonth && tD === currentDate);\n} \nelse if (filterPeriod === 'weekly') {\n    const diffTime = nowDate - tDate;  \n    const diffDays = diffTime / oneDayMS;\n    isMatch = diffDays >= 0 && diffDays <= 6;   // 7 hari terakhir\n}\n\n  }\n\n  if (isMatch) {\n    // --- AMBIL NOMINAL ---\n    // Cek kolom: \"Nominal (Rp)\", \"# Nominal (Rp)\" (biasanya dari Excel), atau \"nominal\"\n    let valStr = (t['Nominal (Rp)'] || t['# Nominal (Rp)'] || t.Nominal || t.nominal || '0').toString();\n    valStr = valStr.replace(/[^0-9]/g, ''); // Hapus Rp, titik, koma\n    const nominal = parseInt(valStr) || 0;\n\n    // --- CEK TIPE ---\n    const tipeRaw = (t.Tipe || t.tipe || '').toString().toLowerCase().trim();\n    \n    // Logic deteksi Pemasukan\n    if (tipeRaw.includes('masuk') || tipeRaw.includes('income')) {\n      totalPemasukan += nominal;\n    } else {\n      // Default ke Pengeluaran jika tidak ada kata 'masuk'\n      totalPengeluaran += nominal;\n    }\n  }\n});\n\nconst sisaSaldo = totalPemasukan - totalPengeluaran;\nconst formatRp = (n) => new Intl.NumberFormat('id-ID').format(n);\n\n// ==========================================\n// 5. OUTPUT (RETURN OBJECT)\n// ==========================================\n\n// Chart Config\nconst chartConfig = {\n  type: 'doughnut',\n  data: {\n    labels: ['Masuk', 'Keluar'],\n    datasets: [{\n      data: [totalPemasukan, totalPengeluaran],\n      backgroundColor: ['#2ecc71', '#e74c3c'], \n      borderWidth: 0\n    }]\n  },\n  options: {\n    title: { display: true, text: periodLabel, fontSize: 18, fontColor: '#333' },\n    plugins: {\n      datalabels: {\n        display: true,\n        color: 'white',\n        font: { weight: 'bold', size: 14 },\n        formatter: (val) => {\n            if(val === 0) return '';\n            return val >= 1000000 ? (val/1000000).toFixed(1) + 'jt' : (val/1000).toFixed(0) + 'k';\n        }\n      },\n      doughnutlabel: {\n        labels: [\n            { text: 'Net', font: { size: 12 } }, \n            { text: (sisaSaldo/1000).toFixed(0) + 'k', font: { size: 20, weight: 'bold' } }\n        ]\n      }\n    }\n  }\n};\n\nconst chartUrl = `https://quickchart.io/chart?c=${encodeURIComponent(JSON.stringify(chartConfig))}&width=500&height=300&backgroundColor=white`;\n\n// Caption Pesan\nconst caption = \n  `📊 *Laporan Keuangan*\\n` +\n  `🗓 Periode: ${periodLabel}\\n\\n` +\n  `💰 Masuk: Rp ${formatRp(totalPemasukan)}\\n` +\n  `💸 Keluar: Rp ${formatRp(totalPengeluaran)}\\n` +\n  `-------------------\\n` +\n  `✅ Sisa: *Rp ${formatRp(sisaSaldo)}*`;\n\n// RETURN WAJIB DI N8N\nreturn [\n  {\n    json: {\n      chartUrl: chartUrl,\n      caption: caption,\n      debug: {\n          period: periodLabel,\n          totalData: allTransactions.length,\n          masuk: totalPemasukan,\n          keluar: totalPengeluaran\n      }\n    }\n  }\n];   // penutup array return\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1456, 288],
+      "id": "296d9bce-9000-4bc4-b9c9-9897702a6514",
+      "name": "Ambil Data Buat Grafik",
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.chartUrl }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [1680, 288],
+      "id": "bfece02a-327e-4eb0-8a21-00781569bb9e",
+      "name": "Requenst Grafik",
+      "retryOnFail": false
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Dari Telegram').item.json.message.chat.id }}",
+        "text": "=Hey {{ $('Dari Telegram').item.json.message.chat.first_name }}!! Aku ramudheng inputan iki!!",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [-240, 576],
+      "id": "4fbd9f30-a992-4fbf-bfc4-f8fe740d439f",
+      "name": "Kirim Error",
+      "webhookId": "GENERATE_NEW_ID",
+      "executeOnce": true,
+      "retryOnFail": true,
+      "credentials": {
+        "telegramApi": {
+          "id": "QcFvThThAGSNI8Uo",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Dari Telegram').item.json.message.chat.id }}",
+        "text": "=Hey {{ $('Dari Telegram').item.json.message.from.first_name }}!! Aku ra Mudeng karep mu!!",
+        "replyMarkup": "=none",
+        "forceReply": {},
+        "replyKeyboardOptions": {},
+        "replyKeyboardRemove": {},
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [1904, 464],
+      "id": "4230e479-d760-4745-9fa4-1e07ccae1e07",
+      "name": "Kirim Error1",
+      "webhookId": "GENERATE_NEW_ID",
+      "alwaysOutputData": false,
+      "retryOnFail": true,
+      "executeOnce": true,
+      "credentials": {
+        "telegramApi": {
+          "id": "QcFvThThAGSNI8Uo",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "sendChatAction",
+        "chatId": "={{ $json.message.chat.id }}"
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [-688, 384],
+      "id": "84638c8a-171f-40ba-a991-ad3894c1162b",
+      "name": "Send a chat action",
+      "webhookId": "GENERATE_NEW_ID",
+      "credentials": {
+        "telegramApi": {
+          "id": "QcFvThThAGSNI8Uo",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Dari Telegram": {
+      "main": [
+        [
+          {
+            "node": "Send a chat action",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Deteksi Tipe Pesan": {
+      "main": [
+        [
+          {
+            "node": "Text input",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ambil Photo",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ambil Voice",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Kirim Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ambil Photo": {
+      "main": [
+        [
+          {
+            "node": "Baca Photo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ambil Voice": {
+      "main": [
+        [
+          {
+            "node": "Baca Voice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Photo input": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Text input": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Voice input": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Ubah ke Json",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Baca Photo": {
+      "main": [
+        [
+          {
+            "node": "Photo input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Baca Voice": {
+      "main": [
+        [
+          {
+            "node": "Voice input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ubah ke Json": {
+      "main": [
+        [
+          {
+            "node": "Deteksi Tujuan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Deteksi Tujuan": {
+      "main": [
+        [
+          {
+            "node": "Mapping Json",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Baca Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Kirim Error1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mapping Json": {
+      "main": [
+        [
+          {
+            "node": "Masukin ke Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Masukin ke Sheet": {
+      "main": [
+        [
+          {
+            "node": "Kirim Laporan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Baca Sheet": {
+      "main": [
+        [
+          {
+            "node": "Ambil Data Buat Grafik",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ambil Data Buat Grafik": {
+      "main": [
+        [
+          {
+            "node": "Requenst Grafik",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Requenst Grafik": {
+      "main": [
+        [
+          {
+            "node": "Kirim Laporan1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a chat action": {
+      "main": [
+        [
+          {
+            "node": "Deteksi Tipe Pesan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false,
+    "timeSavedMode": "fixed",
+    "timezone": "Asia/Jakarta",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "991baaa9-447f-49ba-8f20-4ccee34ee2fa",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b1efe8664844ffcc5547269a3c458c51beebdf47202c7e23b580a60993948e8c"
+  },
+  "id": "M1bYrYFcPwmV-hOkBvGqO",
+  "tags": []
+}

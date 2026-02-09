@@ -1,0 +1,668 @@
+{
+  "name": "Vocalendar - Multimodal Smart Task Scheduler from Telegram Voice & Text to Google Calendar using n8n",
+  "nodes": [
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "27d36453-8cdc-464d-bdbd-0ca809e1c0b7",
+              "name": "raw_text",
+              "value": "={{ $('pantau telegram').item.json.message.text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [-560, -336],
+      "id": "c4a97931-aea6-4824-9563-1cad6127ad2a",
+      "name": "Text input"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "425636ea-6092-44f7-9bbf-2a12516efdbd",
+              "name": "=raw_text",
+              "value": "={{ $('pantau telegram').item.json.content.parts.toJsonString() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [-560, -144],
+      "id": "1e5cdd75-c273-43ed-9b6a-6d1a95701ce5",
+      "name": "Voice input"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=IMPORTANT: Output MUST be a RAW JSON ARRAY only. \nDo NOT use markdown code blocks (```json). Do NOT add explanations. \nIf the input is not a task, return an empty array [].\n\nYou are Vocalendar, a deterministic task parser.\nProcess the USER INPUT based on the rules below.\n\nCURRENT CONTEXT:\n- TODAY'S DATE: {{ $now.format('YYYY-MM-DD') }} \n--------------------------------------------------\nRULES:\n1. Extract \"course_name\" (text before \":\"), \"task_description\" (MANDATORY), and \"deadline\" (ISO8601)\n2. If \"deadline\" is relative (e.g., 'besok'), calculate it based on TODAY'S DATE.\n3. If input is a greeting or unclear, return [].\n\n--------------------------------------------------\nEXAMPLES (FOR REFERENCE ONLY - DO NOT COPY):\nInput: \"Math: Quiz deadline tomorrow at 8am\"\nOutput: [{\"action\": \"calendar\", \"course_name\": \"Math\", \"task_description\": \"Quiz\", \"deadline\": \"2025-12-27T08:00:00\", \"reminder_minutes\": 60, \"notes\": null}]\n\n--------------------------------------------------\nUSER INPUT TO PROCESS:\n{{ $json.raw_text }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": ""
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [-336, -144],
+      "id": "7d179f78-525f-4f69-b88f-82a767661b89",
+      "name": "AI Agent",
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [-336, 48],
+      "id": "6f96b4f7-173d-4dc5-8759-b29b56670a67",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "air0Yyqigq3h3PdP",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "inputType": "binary",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [-784, -144],
+      "id": "4c24b009-87f8-4ff0-b2a8-56d265a9c590",
+      "name": "Baca Voice",
+      "retryOnFail": true,
+      "credentials": {
+        "googlePalmApi": {
+          "id": "air0Yyqigq3h3PdP",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "calendar",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "6727b7f4-6fc1-4d16-b1cf-57b65256ac6c"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "kalender"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "41061a78-246f-4b58-9517-976251c9c8ed",
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "=greeting",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "sapaan"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "df7a8e19-d70e-48a2-aac5-3240a72afc6e",
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "error",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.3,
+      "position": [240, -160],
+      "id": "e6189ec2-6041-4820-a797-14635be354a4",
+      "name": "Deteksi Tujuan"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9070828c-c77c-4196-898e-4b77b5af7c73",
+              "name": "summary",
+              "value": "={{ $json.summary }}",
+              "type": "string"
+            },
+            {
+              "id": "4dc02903-65b8-4a22-ba45-677e26a6e840",
+              "name": "notes",
+              "value": "={{ $json.notes }}",
+              "type": "string"
+            },
+            {
+              "id": "21cb68ed-4524-43f5-b119-0583b6620d35",
+              "name": "input_at",
+              "value": "={{ $json.input_at }}",
+              "type": "string"
+            },
+            {
+              "id": "5b7f2c11-6c3a-4f86-a2f9-dade77d9ec64",
+              "name": "deadline",
+              "value": "={{ $json.deadline }}",
+              "type": "string"
+            },
+            {
+              "id": "d6968149-a95a-496f-b763-04c0c6bf43da",
+              "name": "days_left",
+              "value": "={{ $json.days_left }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [464, -336],
+      "id": "62940733-20d0-4864-8e3e-59e13089bd9b",
+      "name": "Mapping Json"
+    },
+    {
+      "parameters": {
+        "jsCode": "// 1. Ambil output dan bersihkan dari backticks Markdown\nlet rawOutput = $input.first().json.output;\nrawOutput = rawOutput.replace(/```json/g, \"\").replace(/```/g, \"\").trim();\n\nconst jsonMatch = rawOutput.match(/\\[[\\s\\S]*\\]/);\nlet data = [];\n\nif (jsonMatch) {\n  try {\n    data = JSON.parse(jsonMatch[0]);\n  } catch (e) {\n    return [{ json: { action: \"error\", message: \"❌ Format data dari AI rusak.\" } }];\n  }\n}\n\n// 2. Jika AI tidak mendeteksi tugas sama sekali\nif (data.length === 0) {\n  return [{ json: { action: \"greeting\", message: \"Halo! Silakan sebutkan nama tugas dan deadline-nya ya.\" } }];\n}\n\n// 3. PROSES SEMUA ITEM SEKALIGUS MENGGUNAKAN MAP\nconst now = new Date();\n\nreturn data.map(item => {\n  // Cek validasi untuk setiap item\n  if (!item.task_description || !item.deadline) {\n    return {\n      json: { \n        action: \"error\", \n        message: \"⚠️ Ada tugas yang kurang lengkap deskripsi atau deadline-nya.\" \n      }\n    };\n  }\n\n  // Logika Hitung Sisa Hari untuk setiap item\n  const deadlineDate = new Date(item.deadline);\n  const diffInMs = deadlineDate - now;\n  const diffInDays = Math.ceil(diffInMs / (1000 * 60 * 60 * 24));\n\n  let daysStatus = \"\";\n  if (diffInDays < 0) {\n    daysStatus = \"Sudah lewat\";\n  } else if (diffInDays === 0) {\n    daysStatus = \"Hari ini!\";\n  } else {\n    daysStatus = `${diffInDays} hari lagi`;\n  }\n\n  const course = item.course_name ? item.course_name.trim() : \"\";\n  const desc = item.task_description.trim();\n\n  return {\n    json: {\n      action: \"calendar\",\n      summary: course ? `${course}: ${desc}` : desc,\n      deadline: item.deadline,\n      days_left: daysStatus,\n      notes: item.notes || \"\",\n      input_at: now.toISOString()\n    }\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [16, -144],
+      "id": "89353e82-8bff-4c9b-ab7d-69be5b9d7cea",
+      "name": "Cleaning Json"
+    },
+    {
+      "parameters": {
+        "updates": ["message"],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [-1584, -48],
+      "id": "171b4de3-4727-48fb-99d3-6d5846e2da00",
+      "name": "pantau telegram",
+      "webhookId": "GENERATE_NEW_ID",
+      "credentials": {
+        "telegramApi": {
+          "id": "QcFvThThAGSNI8Uo",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ !!$('pantau telegram').item.json.message.text }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    },
+                    "id": "679d08db-65ac-4688-a165-c518c30d60f6"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Text"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "44a0dbad-b4e2-46bf-8755-5cb14ea1a83f",
+                    "leftValue": "={{ !!$('pantau telegram').item.json.message.voice }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Voice"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "lainnya",
+          "allMatchingOutputs": false
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.3,
+      "position": [-1232, -64],
+      "id": "7f15ceb0-97a0-42ac-81c4-526ae834bb24",
+      "name": "tipe masukan"
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "fileId": "={{ $('pantau telegram').item.message.voice.file_id }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [-1008, -144],
+      "id": "728aa8ec-e1ec-4613-819d-55e280a6362a",
+      "name": "ambil suara",
+      "webhookId": "GENERATE_NEW_ID",
+      "retryOnFail": true,
+      "credentials": {
+        "telegramApi": {
+          "id": "QcFvThThAGSNI8Uo",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('pantau telegram').item.json.message.chat.id }}",
+        "text": "=Halo {{ $('pantau telegram').item.json.message.chat.first_name }}!! Tolong berikan inputan suara atau text",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [-1008, 64],
+      "id": "09710726-969d-45e1-b44e-1eb53a47721e",
+      "name": "kirim error",
+      "webhookId": "GENERATE_NEW_ID",
+      "executeOnce": true,
+      "retryOnFail": true,
+      "credentials": {
+        "telegramApi": {
+          "id": "QcFvThThAGSNI8Uo",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('pantau telegram').item.json.message.chat.id }}",
+        "text": "=Halo {{ $('pantau telegram').item.json.message.from.first_name || 'User' }}\n✅ *Tugas berhasil dimasukkan ke Kalender*\n\n📌 *Detail Tugas:*\n*Matkul & Tugas:* {{ $json.summary }}\n📅 *Deadline:* {{ $('Mapping Json').item.json.deadline }}\n⏳ *Sisa Waktu:* {{ $('Mapping Json').item.json.days_left }}\n📝 *Catatan:* {{ $json.notes || '\\-' }}\n\n---\n_Data dicatat pada: {{ $('Mapping Json').item.json.input_at }}_ 📊",
+        "additionalFields": {
+          "parse_mode": "Markdown"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [912, -336],
+      "id": "409a600a-42cb-4797-ace0-764398c9da40",
+      "name": "kirim laporan",
+      "webhookId": "GENERATE_NEW_ID",
+      "executeOnce": false,
+      "retryOnFail": false,
+      "credentials": {
+        "telegramApi": {
+          "id": "QcFvThThAGSNI8Uo",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "xxx@gmail.com",
+          "mode": "list",
+          "cachedResultName": "xxx@gmail.com"
+        },
+        "start": "={{ $json.input_at }}",
+        "end": "={{ $json.deadline }}",
+        "additionalFields": {
+          "description": "={{ $json.notes }}",
+          "summary": "={{ $json.summary }}"
+        }
+      },
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.3,
+      "position": [688, -336],
+      "id": "88619191-9db1-43df-8a4b-c651817999a2",
+      "name": "masukin ke kalender",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "BhJkywtADUTQsZOA",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('pantau telegram').item.json.message.chat.id }}",
+        "text": "=Halo {{ $('pantau telegram').item.json.message.from.first_name }}\n{{ $json.message }}",
+        "replyMarkup": "=none",
+        "forceReply": {},
+        "replyKeyboardOptions": {},
+        "replyKeyboardRemove": {},
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [464, -144],
+      "id": "57b8c75a-8e5d-4d5c-ae11-0404cab9544b",
+      "name": "kirim sapaan",
+      "webhookId": "GENERATE_NEW_ID",
+      "alwaysOutputData": false,
+      "retryOnFail": true,
+      "executeOnce": true,
+      "credentials": {
+        "telegramApi": {
+          "id": "QcFvThThAGSNI8Uo",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('pantau telegram').item.json.message.chat.id }}",
+        "text": "={{ $json.message }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [464, 64],
+      "id": "3eea6323-48e5-4e26-a1dd-3bcedfb83c76",
+      "name": "kirim error kelengkapan input",
+      "webhookId": "GENERATE_NEW_ID",
+      "credentials": {
+        "telegramApi": {
+          "id": "QcFvThThAGSNI8Uo",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "sendChatAction",
+        "chatId": "={{ $json.message.chat.id }}"
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [-1408, -48],
+      "id": "3a312b54-18f1-458c-b684-856ee2005386",
+      "name": "Send a chat action",
+      "webhookId": "GENERATE_NEW_ID",
+      "credentials": {
+        "telegramApi": {
+          "id": "QcFvThThAGSNI8Uo",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Text input": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Voice input": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Cleaning Json",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Baca Voice": {
+      "main": [
+        [
+          {
+            "node": "Voice input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Deteksi Tujuan": {
+      "main": [
+        [
+          {
+            "node": "Mapping Json",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "kirim sapaan",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "kirim error kelengkapan input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mapping Json": {
+      "main": [
+        [
+          {
+            "node": "masukin ke kalender",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cleaning Json": {
+      "main": [
+        [
+          {
+            "node": "Deteksi Tujuan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "pantau telegram": {
+      "main": [
+        [
+          {
+            "node": "Send a chat action",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "tipe masukan": {
+      "main": [
+        [
+          {
+            "node": "Text input",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "ambil suara",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "kirim error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ambil suara": {
+      "main": [
+        [
+          {
+            "node": "Baca Voice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "masukin ke kalender": {
+      "main": [
+        [
+          {
+            "node": "kirim laporan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a chat action": {
+      "main": [
+        [
+          {
+            "node": "tipe masukan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false,
+    "timeSavedMode": "fixed",
+    "timezone": "Asia/Jakarta",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "f366be29-2ec6-4437-adf9-aeaaccce18d5",
+  "meta": {
+    "instanceId": "b1efe8664844ffcc5547269a3c458c51beebdf47202c7e23b580a60993948e8c"
+  },
+  "id": "WtKyzh_da_GfSj-N_CnmE",
+  "tags": []
+}

@@ -1,0 +1,314 @@
+{
+  "name": "Gmail Auto Reply",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "simple": false,
+        "filters": {},
+        "options": {
+          "downloadAttachments": true
+        }
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -896,
+        896
+      ],
+      "id": "fdcb41b4-9807-465d-9d36-9b3dfb967e89",
+      "name": "Gmail Trigger",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "T0GbAgTdjGQaL6hL",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "document",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "text": "Tolong analisis dokumen terlampir dengan teliti. Identifikasi hal-hal berikut:\n1. Jenis Dokumen: Apakah ini berkas yudisium, bukti transfer, tugas, atau dokumen lainnya?\n2. Isi Utama: Apa informasi paling penting yang ada di dalam dokumen ini? (Sebutkan nama, nomor identitas, atau status jika ada).\n3. Kelengkapan: Secara sekilas, apakah dokumen ini terlihat valid dan sesuai dengan tujuan pengiriman email?\n\nBuatlah ringkasan singkat dan padat dalam Bahasa Indonesia agar asisten email di langkah selanjutnya bisa memberikan balasan yang akurat dan pintar kepada pengirim.\n\nJika tidak ada dokumen yang terdeteksi di input binary, berikan output: 'Email ini tidak memiliki dokumen terlampir.",
+        "inputType": "binary",
+        "binaryPropertyName": "={{ Object.keys($binary).join(',') }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        -448,
+        736
+      ],
+      "id": "41fb583b-1ef8-4fc8-81c5-a4878e0cda31",
+      "name": "Analyze document",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "air0Yyqigq3h3PdP",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Anda adalah asisten administrasi profesional.\n\nDATA EMAIL ASLI:\n- Pengirim: {{ $node[\"Gmail Trigger\"].json.from.text }}\n- Subjek: {{ $node[\"Gmail Trigger\"].json.subject }}\n- Isi Email: {{ $node[\"Gmail Trigger\"].json.text }}\n\nANALISIS LAMPIRAN:\n{{ $json.content.parts[0].text }}\n\nTUGAS:\n1. Deteksi Bahasa: Balas dengan bahasa yang sama dengan pengirim.\n2. Format HTML: Tulis balasan dalam format HTML yang rapi. Gunakan tag <p> untuk paragraf, <b> untuk nama/detail penting, dan <br> untuk baris baru.\n3. Struktur:\n   - Salam pembuka yang menyebutkan nama pengirim.\n   - Konfirmasi penerimaan berkas (sebutkan detail hasil analisis jika ada).\n   - Penutup profesional dengan tanda tangan: <br><br>Hormat kami,<br><b>Tim Administrasi</b>.\n\nOUTPUT JSON:\n{\n  \"perlu_balas\": true,\n  \"draf_balasan\": \"isi draf dalam format HTML\"\n}",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        -224,
+        912
+      ],
+      "id": "48d32b34-739f-458e-99c5-8fd54f2d30ac",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -224,
+        1104
+      ],
+      "id": "a7bfa429-426f-4ddf-83dd-463807b1b804",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "air0Yyqigq3h3PdP",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Mengambil semua item yang masuk ke node\nreturn $input.all().map(item => {\n  try {\n    // Ambil teks dari output Gemini\n    let rawText = item.json.text; \n\n    // Bersihkan karakter Markdown ```json atau ```\n    let cleanedText = rawText.replace(/```json|```/g, \"\").trim();\n\n    // Parse menjadi objek JSON\n    const parsedJson = JSON.parse(cleanedText);\n\n    return { json: parsedJson };\n  } catch (error) {\n    // Fallback jika parsing gagal\n    return { \n      json: { \n        perlu_balas: false, \n        error: \"Gagal memproses draf\",\n        raw: item.json.text \n      } \n    };\n  }\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        128,
+        912
+      ],
+      "id": "bf51215e-2feb-460a-a79a-448e20a9472b",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.perlu_balas }}",
+                    "rightValue": true,
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "equals"
+                    },
+                    "id": "2ccbf6ca-7651-43f5-9b92-4372c0550505"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Reply"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "Not Reply"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.3,
+      "position": [
+        352,
+        912
+      ],
+      "id": "c774e074-8df7-4e3a-b7ff-cbab8fc54e06",
+      "name": "Switch1"
+    },
+    {
+      "parameters": {
+        "resource": "thread",
+        "operation": "reply",
+        "threadId": "={{ $('Gmail Trigger').item.json.threadId }}",
+        "messageId": "={{ $('Gmail Trigger').item.json.id }}",
+        "emailType": "html",
+        "message": "={{ $json.draf_balasan }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        576,
+        896
+      ],
+      "id": "9aa47963-edf7-4055-a874-95d80f582366",
+      "name": "Reply to a message",
+      "webhookId": "GENERATE_NEW_ID",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "T0GbAgTdjGQaL6hL",
+          "name": "Gmail account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "3fe9e0fe-dfcf-44c2-a107-25bb8f104773",
+              "leftValue": "={{ $json.headers['content-type'] }}",
+              "rightValue": "Content-Type: multipart/mixed",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -672,
+        896
+      ],
+      "id": "396301eb-a5fd-46f0-9a53-cf615b3bfb54",
+      "name": "If"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze document": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Switch1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch1": {
+      "main": [
+        [
+          {
+            "node": "Reply to a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Analyze document",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "17132132-849b-4fe1-9db1-1c65321477b0",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b1efe8664844ffcc5547269a3c458c51beebdf47202c7e23b580a60993948e8c"
+  },
+  "id": "OHFj4t9AJlawrOJO9ke7j",
+  "tags": []
+}

@@ -1,0 +1,1727 @@
+{
+  "name": "FIXED_Quality_Check",
+  "nodes": [
+    {
+      "parameters": {
+        "chatId": "5766821266",
+        "text": "=🚨 *QC ALERT — TICKET CREATED* 🚨\n\n*🆔 Ticket ID:* {{ $('field_tiketing').item.json.ticket_id }}\n*📦 Batch:* {{ $('field_tiketing').item.json['Batch Number'] }}\n\n*❌ Parameter Gagal:*\n{{ $('field_tiketing').item.json['Parameter Gagal'] }}\n\n---\n\n*🔥 Severity:* {{ $('field_tiketing').item.json.Severity }}\n*⏳ SLA Deadline:* {{ $('field_tiketing').item.json.Sla_Deadline }}\n*📊 Escalation Level:* {{ $('field_tiketing').item.json.Escalation_Level }}\n*⌚ Is Overdue:* {{ $('field_tiketing').item.json.Is_sla_Overdue }}\n---\n\n*👥 Assigned To:*\n{{ $('field_tiketing').item.json['Assigned (To)'] }}\n\n*📧 PIC Email:*\n{{ $('field_tiketing').item.json.Pic_Email }}\n\n*⏱ Assigned At:* {{ $('field_tiketing').item.json.Assigned_at }}\n*📅 Created At:* {{ $('field_tiketing').item.json.ticket_created_at }}\n\n---\n\n🔗 *QR Code:*\n{{ $('field_tiketing').item.json.QR_Code_Url }}\n",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [1792, 800],
+      "id": "e025e991-ded9-474c-9ba1-06c0fa552b7c",
+      "name": "Send a text message",
+      "webhookId": "GENERATE_NEW_ID",
+      "credentials": {
+        "telegramApi": {
+          "id": "QcFvThThAGSNI8Uo",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.Pic_Email }}",
+        "subject": "=New QC Ticket: {{ $json.ticket_id }}",
+        "message": "=Ticket created and assigned to your division.<br>\n<br>\n<b>Severity:</b> {{ $json.Severity }}<br>\n<b>Parameter Failed:</b> {{ $json['Parameter Gagal'] }}<br>\n<b>SLA Deadline:</b> {{ $json.Sla_Deadline }}<br>\n<br>\n<b>QR Code Link:</b> <a href=\"{{ $json.QR_Code_Url }}\">Click here to open QR</a><br>\n<br>\n<hr>\nTo close this ticket, reply this email with the following format:<br>\n<br>\n<b>Root Cause:</b> &lt;your explanation&gt;<br>\n<b>Corrective Action:</b> &lt;your action&gt;<br>\n<b>Closed By:</b> &lt;your name&gt;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [1568, 800],
+      "id": "33aca3bd-1e26-4791-8450-537cf00d305f",
+      "name": "Send a message",
+      "webhookId": "GENERATE_NEW_ID",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "T0GbAgTdjGQaL6hL",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "filters": {}
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.3,
+      "position": [0, 0],
+      "id": "406ebacf-b53b-45aa-84c3-d8f881de062d",
+      "name": "Gmail Trigger",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "T0GbAgTdjGQaL6hL",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "Copy of Quality Control  (Jawaban)",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 211528739,
+          "mode": "list",
+          "cachedResultName": "QC_Tickets",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit#gid=211528739"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": ["ticket_id"],
+          "schema": [
+            {
+              "id": "ticket_id",
+              "displayName": "ticket_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Batch Number",
+              "displayName": "Batch Number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Parameter Gagal",
+              "displayName": "Parameter Gagal",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Waktu QC",
+              "displayName": "Waktu QC",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ticket_created_at",
+              "displayName": "ticket_created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Severity",
+              "displayName": "Severity",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Assigned (To)",
+              "displayName": "Assigned (To)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Sla_Deadline",
+              "displayName": "Sla_Deadline",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "QR_Code_Url",
+              "displayName": "QR_Code_Url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ticket_status",
+              "displayName": "ticket_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Is_sla_Overdue",
+              "displayName": "Is_sla_Overdue",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Escalation_Level",
+              "displayName": "Escalation_Level",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Pic_Email",
+              "displayName": "Pic_Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Assigned_at",
+              "displayName": "Assigned_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [672, 0],
+      "id": "900c5a1e-48bd-4513-95f5-1dbf640801d7",
+      "name": "Update row in sheet1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "F3m9U9RWUPPHyDC3",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "5766821266",
+        "text": "=✅ *QC TICKET CLOSED*\n\n🆔 Ticket ID: {{$node[\"Code1\"].json[\"TicketID\"]}}\n✔ Status: {{$node[\"Code1\"].json[\"Status\"]}}\n👤 Closed By: {{ $json[\"Assigned (To) Email\"] }}\n🕒 Closed At: {{$node[\"Code1\"].json[\"Closed_at\"]}}\n\n🔍 Root Cause:\n{{$node[\"Code1\"].json[\"Root_Cause\"]}}\n\n🔧 Corrective Action:\n{{$node[\"Code1\"].json[\"Corrective_Action\"]}}\n",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [896, 0],
+      "id": "3ebf1d74-f0d3-4998-bdcb-db79630603c6",
+      "name": "Send a text message1",
+      "webhookId": "GENERATE_NEW_ID",
+      "credentials": {
+        "telegramApi": {
+          "id": "QcFvThThAGSNI8Uo",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Ambil data email pertama\nconst email = items[0].json;\n\n// ============================================\n// 1. AMBIL TICKET ID DARI SUBJECT\n// ============================================\n// Contoh Subject: \"New QC Ticket: TKT-056179-4262\"\nconst subject = email.Subject || \"\";\n\n// Regex cari \"TKT-\" diikuti angka/huruf/strip\nconst ticketIdMatch = subject.match(/TKT-[\\w\\d-]+/);\nconst ticketID = ticketIdMatch ? ticketIdMatch[0] : null;\n\n// ============================================\n// 2. AMBIL ISI LAPORAN DARI SNIPPET\n// ============================================\n// Contoh Snippet: \"Root Cause: Sensor pH kotor Corrective Action: ... Closed By: Myname --- ...\"\nlet snippet = email.snippet || \"\";\n\n// Bersihkan simbol HTML entitas (misal &amp; jadi &)\nsnippet = snippet.replace(/&amp;/g, \"&\").replace(/&lt;/g, \"<\").replace(/&gt;/g, \">\");\n\n// Regex untuk mengambil data di antara kata kunci\n// A. Root Cause: Ambil teks antara \"Root Cause:\" DAN \"Corrective Action:\"\nconst rootCauseMatch = snippet.match(/Root Cause:\\s*(.+?)\\s*Corrective Action:/i);\n\n// B. Corrective Action: Ambil teks antara \"Corrective Action:\" DAN \"Closed By:\"\nconst correctiveMatch = snippet.match(/Corrective Action:\\s*(.+?)\\s*Closed By:/i);\n\n// C. Closed By: Ambil teks setelah \"Closed By:\" sampai ketemu tanda \"---\" atau akhir kalimat\nconst closedByMatch = snippet.match(/Closed By:\\s*(.+?)(\\s*---|(?=$))/i);\n\n// ============================================\n// 3. OUTPUT FINAL\n// ============================================\nreturn [{\n  json: {\n    ticket_id: ticketID, // ID dari Subject\n    ticket_status: \"Closed\",\n    Closed_at: new Date().toISOString(),\n    \n    // Ambil hasil regex grup ke-1, lalu trim spasi\n    Root_Cause: rootCauseMatch ? rootCauseMatch[1].trim() : \"N/A\",\n    Corrective_Action: correctiveMatch ? correctiveMatch[1].trim() : \"N/A\",\n    \n    // Closed By dari snippet, atau fallback ke pengirim email\n    \"Assigned (To) Email\": closedByMatch ? closedByMatch[1].trim() : (email.From || \"Unknown\")\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [224, 0],
+      "id": "e9a768ea-fa2b-4e25-9cff-f600e8ae88b6",
+      "name": "Code1"
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "Copy of Quality Control  (Jawaban)",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1651069900,
+          "mode": "list",
+          "cachedResultName": "QC Responses",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit#gid=1651069900"
+        },
+        "event": "rowAdded",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [0, 608],
+      "id": "60376ba7-4762-43ef-b8fe-86c53fac393f",
+      "name": "baca_response_form",
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "yarAGEhjkVxYnzZf",
+          "name": "Google Sheets Trigger account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "Copy of Quality Control  (Jawaban)",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1545749011,
+          "mode": "list",
+          "cachedResultName": "MASTER_Threshold",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit#gid=1545749011"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [224, 608],
+      "id": "ea5915f0-85e1-47b9-b4a6-7268c3a1dbeb",
+      "name": "baca_threshold",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "F3m9U9RWUPPHyDC3",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// ==========================================\n// 1. SETUP THRESHOLD (Data Standar)\n// ==========================================\nconst thresholdItems = $('baca_threshold').all();\nconst limits = {};\n\nthresholdItems.forEach(item => {\n  const t = item.json;\n  if (t.Parameter) limits[t.Parameter] = t;\n});\n\n// ==========================================\n// 2. SETUP HELPER FUNCTIONS (OTAK TIKETING)\n// ==========================================\n\n// A. Menentukan PIC berdasarkan parameter yang gagal\nfunction getAssignedPICs(failedList) {\n  // Gabungkan semua error jadi satu string kecil biar mudah dicek\n  const text = failedList.join(\" \").toLowerCase();\n  \n  let recipients = [];\n  let emails = [];\n\n  // Logika Pembagian Tugas\n  if (text.includes(\"berat\")) {\n    recipients.push(\"Divisi_Produksi\");\n    emails.push(\"xxx@gmail.com\");\n  }\n  if (text.includes(\"ph\")) {\n    recipients.push(\"Divisi_QA\");\n    emails.push(\"xxx@gmail.com\");\n  }\n  if (text.includes(\"dimensi\")) {\n    recipients.push(\"Divisi_QC\");\n    emails.push(\"xxx@gmail.com\");\n  }\n  if (text.includes(\"visual\")) {\n    recipients.push(\"Divisi_DP\");\n    emails.push(\"xxx@gmail.com\");\n  }\n\n  // Fallback jika error tidak terdeteksi\n  if (recipients.length === 0) {\n    recipients.push(\"QC_Default\");\n    emails.push(\"xxx@gmail.com\");\n  }\n\n  return { names: recipients.join(\", \"), emails: emails.join(\",\") };\n}\n\n// B. Menentukan Severity (Keparahan)\nfunction calculateSeverity(failedList) {\n  if (failedList.length >= 3) return \"High\";\n  if (failedList.length === 2) return \"Medium\";\n  return \"Low\";\n}\n\n// C. Menentukan SLA Deadline\nfunction getSlaDeadline(severity) {\n  const now = new Date();\n  if (severity === \"High\") now.setHours(now.getHours() + 4);       // +4 Jam\n  else if (severity === \"Medium\") now.setHours(now.getHours() + 8);// +8 Jam\n  else now.setHours(now.getHours() + 24);                          // +24 Jam\n  return now.toISOString();\n}\n\n// ==========================================\n// 3. AMBIL DATA INPUT & PROSES LOOPING\n// ==========================================\nconst inputRows = $('baca_response_form').all().map(item => item.json);\n\nreturn inputRows.map(row => {\n\n  let failedParams = [];\n  let passed = true;\n\n  // --- A. Cek Berat (g) ---\n  const thrBerat = limits[\"Berat (g)\"];\n  if (thrBerat) {\n    const nilai = parseFloat(row[\"Berat (g)\"]);\n    if (nilai < thrBerat.Min || nilai > thrBerat.Max) {\n      passed = false;\n      failedParams.push(`Berat tidak sesuai (${nilai}g)`);\n    }\n  }\n\n  // --- B. Cek pH ---\n  const thrPh = limits[\"pH\"];\n  if (thrPh) {\n    const nilai = parseFloat(row[\"pH\"]);\n    if (nilai < thrPh.Min || nilai > thrPh.Max) {\n      passed = false;\n      failedParams.push(`pH tidak sesuai (${nilai})`);\n    }\n  }\n\n  // --- C. Cek Dimensi (mm) ---\n  const thrDim = limits[\"Dimensi (mm)\"]; \n  if (thrDim) {\n    const nilai = parseFloat(row[\"Dimensi (mm)\"]);\n    if (nilai < thrDim.Min || nilai > thrDim.Max) {\n      passed = false;\n      failedParams.push(`Dimensi tidak sesuai (${nilai}mm)`);\n    }\n  }\n\n  // --- D. Cek Visual Defect ---\n  const thrVis = limits[\"Visual Defect\"];\n  const valVis = row[\"Visual Defect\"];\n  if (thrVis && valVis === thrVis.Min) {\n    passed = false;\n    failedParams.push(`Visual Defect ditemukan: ${valVis}`);\n  }\n\n  // ==========================================\n  // 4. HITUNG DATA TIKET (JIKA FAILED)\n  // ==========================================\n  \n  let ticketData = {\n    id: null,\n    severity: null,\n    sla: null,\n    picName: null,\n    picEmail: null,\n    qrUrl: null\n  };\n\n  if (!passed) {\n    // 1. Generate ID\n    ticketData.id = \"TKT-\" + Date.now().toString().slice(-6) + \"-\" + row[\"ID Produk\"];\n    \n    // 2. Hitung Severity & SLA\n    ticketData.severity = calculateSeverity(failedParams);\n    ticketData.sla = getSlaDeadline(ticketData.severity);\n    \n    // 3. Tentukan PIC\n    const picInfo = getAssignedPICs(failedParams);\n    ticketData.picName = picInfo.names;\n    ticketData.picEmail = picInfo.emails;\n\n    // 4. Generate QR Code URL\n    ticketData.qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${ticketData.id}`;\n  }\n\n  // ==========================================\n  // 5. OUTPUT FINAL JSON\n  // ==========================================\n  return {\n    json: {\n      ...row, \n      \"row_number\": row.row_number,\n\n      \"qc_status\": passed ? \"PASSED\" : \"FAILED\",\n      \"Parameter Gagal\": failedParams.join(\", \"),\n\n      \"ticket_id\": ticketData.id,\n      \"Severity\": ticketData.severity,\n      \"Sla_Deadline\": ticketData.sla,\n      \"Assigned (To)\": ticketData.picName,\n      \"Assigned_at\": passed ? null : new Date().toISOString(),\n      \"Pic_Email\": ticketData.picEmail,\n      \"QR_Code_Url\": ticketData.qrUrl,\n      \n      \"ticket_status\": passed ? null : \"Open\",\n      \"ticket_created_at\": passed ? null : new Date().toISOString(),\n      \n      // --- TAMBAHAN YANG HILANG ---\n      \"Escalation_Level\": passed ? null : 0,  // Default mulai dari 0\n      \"Is_sla_Overdue\": passed ? null : \"No\", // Default belum telat\n      // ----------------------------\n      \n      \"processed_at\": new Date().toISOString()\n    }\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [672, 608],
+      "id": "42209308-5b40-4e8b-a646-145a55ab03df",
+      "name": "cek_kesesuaian"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.qc_status }}",
+                    "rightValue": "PASSED",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "f958a3b1-5463-48b9-a847-425cf698f40c"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "PASSED"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "8ae38982-ff28-4384-a610-9a5b68fca630",
+                    "leftValue": "={{ $json.qc_status }}",
+                    "rightValue": "FAILED",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "FAILED"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.3,
+      "position": [896, 608],
+      "id": "f1eb9553-44f4-494f-b51b-54c3da880ce2",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "Copy of Quality Control  (Jawaban)",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1651069900,
+          "mode": "list",
+          "cachedResultName": "QC Responses",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit#gid=1651069900"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": ["Timestamp"],
+          "schema": [
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "ID Produk",
+              "displayName": "ID Produk",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Batch Number",
+              "displayName": "Batch Number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Berat (g)",
+              "displayName": "Berat (g)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "pH",
+              "displayName": "pH",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Dimensi (mm)",
+              "displayName": "Dimensi (mm)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Visual Defect",
+              "displayName": "Visual Defect",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Operator",
+              "displayName": "Operator",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Waktu QC",
+              "displayName": "Waktu QC",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "processed",
+              "displayName": "processed",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "cellFormat": "RAW",
+          "handlingExtraData": "insertInNewColumn"
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [1344, 224],
+      "id": "4720b615-c2fd-4542-b465-55cc69a8ac7e",
+      "name": "update_respons",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "F3m9U9RWUPPHyDC3",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "Copy of Quality Control  (Jawaban)",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1651069900,
+          "mode": "list",
+          "cachedResultName": "QC Responses",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit#gid=1651069900"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": ["Timestamp"],
+          "schema": [
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "ID Produk",
+              "displayName": "ID Produk",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Batch Number",
+              "displayName": "Batch Number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Berat (g)",
+              "displayName": "Berat (g)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "pH",
+              "displayName": "pH",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Dimensi (mm)",
+              "displayName": "Dimensi (mm)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Visual Defect",
+              "displayName": "Visual Defect",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Operator",
+              "displayName": "Operator",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Waktu QC",
+              "displayName": "Waktu QC",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "processed",
+              "displayName": "processed",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "cellFormat": "RAW",
+          "handlingExtraData": "insertInNewColumn"
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [1344, 992],
+      "id": "01e1d84d-8935-4992-b366-e00013506be6",
+      "name": "update_respons1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "F3m9U9RWUPPHyDC3",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1495f75f-8d50-4ce5-b61b-17585d17018f",
+              "name": "Timestamp",
+              "value": "={{ $json.Timestamp }}",
+              "type": "string"
+            },
+            {
+              "id": "d377bacb-3f7c-4acf-a9f3-3c48431e3aa8",
+              "name": "processed",
+              "value": "={{ $json.processed_at }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [1120, 224],
+      "id": "0273dc8b-92f9-4715-9da7-96811f564ad9",
+      "name": "field_update"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1495f75f-8d50-4ce5-b61b-17585d17018f",
+              "name": "Timestamp",
+              "value": "={{ $json.Timestamp }}",
+              "type": "string"
+            },
+            {
+              "id": "d377bacb-3f7c-4acf-a9f3-3c48431e3aa8",
+              "name": "processed",
+              "value": "={{ $json.processed_at }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [1120, 992],
+      "id": "65389649-b160-48cc-b9e1-84b89e991dad",
+      "name": "field_update1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1f28124-e44e-49ec-b686-698943e341d2",
+              "name": "Timestamp",
+              "value": "={{ $json.Timestamp }}",
+              "type": "string"
+            },
+            {
+              "id": "dd18f083-c180-4fbb-9a96-7d524dc99560",
+              "name": "ID Produk",
+              "value": "={{ $json[\"ID Produk\"] }}",
+              "type": "number"
+            },
+            {
+              "id": "f7f8610e-6ff6-4e38-9c0f-25e597c0a26e",
+              "name": "Batch Number",
+              "value": "={{ $json[\"Batch Number\"] }}",
+              "type": "number"
+            },
+            {
+              "id": "88e93a74-a689-42c7-8901-662d953fad03",
+              "name": "Berat (g)",
+              "value": "={{ $json[\"Berat (g)\"] }}",
+              "type": "number"
+            },
+            {
+              "id": "7284346e-e4e6-46c3-ad01-f6460d38fabf",
+              "name": "pH",
+              "value": "={{ $json.pH }}",
+              "type": "number"
+            },
+            {
+              "id": "0c931f87-beee-406a-a9aa-c32316461789",
+              "name": "Dimensi (mm)",
+              "value": "={{ $json[\"Dimensi (mm)\"] }}",
+              "type": "number"
+            },
+            {
+              "id": "0e31a5a3-50c0-4623-ba41-1ba61e7d528e",
+              "name": "Visual Defect",
+              "value": "={{ $json[\"Visual Defect\"] }}",
+              "type": "string"
+            },
+            {
+              "id": "06c7d4f1-b761-4de5-982d-4f984be07d5b",
+              "name": "Operator",
+              "value": "={{ $json.Operator }}",
+              "type": "string"
+            },
+            {
+              "id": "06e6d896-2ca7-44dd-a019-917577d9f280",
+              "name": "Waktu QC",
+              "value": "={{ $json[\"Waktu QC\"] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [1120, 416],
+      "id": "cc42b465-436a-4d3a-a65e-7857509af0fa",
+      "name": "field_passed"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1f28124-e44e-49ec-b686-698943e341d2",
+              "name": "Timestamp",
+              "value": "={{ $json.Timestamp }}",
+              "type": "string"
+            },
+            {
+              "id": "dd18f083-c180-4fbb-9a96-7d524dc99560",
+              "name": "ID Produk",
+              "value": "={{ $json[\"ID Produk\"] }}",
+              "type": "number"
+            },
+            {
+              "id": "f7f8610e-6ff6-4e38-9c0f-25e597c0a26e",
+              "name": "Batch Number",
+              "value": "={{ $json[\"Batch Number\"] }}",
+              "type": "number"
+            },
+            {
+              "id": "88e93a74-a689-42c7-8901-662d953fad03",
+              "name": "Berat (g)",
+              "value": "={{ $json[\"Berat (g)\"] }}",
+              "type": "number"
+            },
+            {
+              "id": "7284346e-e4e6-46c3-ad01-f6460d38fabf",
+              "name": "pH",
+              "value": "={{ $json.pH }}",
+              "type": "number"
+            },
+            {
+              "id": "0c931f87-beee-406a-a9aa-c32316461789",
+              "name": "Dimensi (mm)",
+              "value": "={{ $json[\"Dimensi (mm)\"] }}",
+              "type": "number"
+            },
+            {
+              "id": "0e31a5a3-50c0-4623-ba41-1ba61e7d528e",
+              "name": "Visual Defect",
+              "value": "={{ $json[\"Visual Defect\"] }}",
+              "type": "string"
+            },
+            {
+              "id": "06c7d4f1-b761-4de5-982d-4f984be07d5b",
+              "name": "Operator",
+              "value": "={{ $json.Operator }}",
+              "type": "string"
+            },
+            {
+              "id": "06e6d896-2ca7-44dd-a019-917577d9f280",
+              "name": "Waktu QC",
+              "value": "={{ $json[\"Waktu QC\"] }}",
+              "type": "string"
+            },
+            {
+              "id": "642cfe7e-0fe7-4896-8000-3294f3bd45d6",
+              "name": "Parameter Gagal",
+              "value": "={{ $json[\"Parameter Gagal\"] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [1120, 608],
+      "id": "0315b25a-fefb-41e1-8d7c-ba2a775db739",
+      "name": "field_failed"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "Copy of Quality Control  (Jawaban)",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1835412854,
+          "mode": "list",
+          "cachedResultName": "QC_Passed",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit#gid=1835412854"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": ["Timestamp"],
+          "schema": [
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "ID Produk",
+              "displayName": "ID Produk",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Batch Number",
+              "displayName": "Batch Number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Berat (g)",
+              "displayName": "Berat (g)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "pH",
+              "displayName": "pH",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Dimensi (mm)",
+              "displayName": "Dimensi (mm)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Visual Defect",
+              "displayName": "Visual Defect",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Operator",
+              "displayName": "Operator",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Waktu QC",
+              "displayName": "Waktu QC",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [1344, 416],
+      "id": "47b729a1-9d07-47ff-b001-8edd49eefc29",
+      "name": "sheet_passed",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "F3m9U9RWUPPHyDC3",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "Copy of Quality Control  (Jawaban)",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 606725956,
+          "mode": "list",
+          "cachedResultName": "QC_Failed",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit#gid=606725956"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": ["Timestamp"],
+          "schema": [
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "ID Produk",
+              "displayName": "ID Produk",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Batch Number",
+              "displayName": "Batch Number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Berat (g)",
+              "displayName": "Berat (g)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "pH",
+              "displayName": "pH",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Dimensi (mm)",
+              "displayName": "Dimensi (mm)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Visual Defect",
+              "displayName": "Visual Defect",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Operator",
+              "displayName": "Operator",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Waktu QC",
+              "displayName": "Waktu QC",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Parameter Gagal",
+              "displayName": "Parameter Gagal",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [1344, 608],
+      "id": "61934da6-1a2f-43d8-9f62-2fcbd9749751",
+      "name": "sheet_failed",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "F3m9U9RWUPPHyDC3",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "53aa3693-f86a-4f5c-a4ee-c2d9c33b48c3",
+              "name": "ticket_id",
+              "value": "={{ $json.ticket_id }}",
+              "type": "string"
+            },
+            {
+              "id": "a389bfa7-7b79-40eb-a2ad-39596dc9d854",
+              "name": "Batch Number",
+              "value": "={{ $json[\"Batch Number\"] }}",
+              "type": "number"
+            },
+            {
+              "id": "71790134-aed0-406a-8503-3bb53b5b8c39",
+              "name": "Parameter Gagal",
+              "value": "={{ $json[\"Parameter Gagal\"] }}",
+              "type": "string"
+            },
+            {
+              "id": "0fab594d-26c9-4f5b-8870-37ea25a2f1ba",
+              "name": "Waktu QC",
+              "value": "={{ $json[\"Waktu QC\"] }}",
+              "type": "string"
+            },
+            {
+              "id": "1b5e1913-d4c4-4035-8266-13de26c13542",
+              "name": "ticket_created_at",
+              "value": "={{ $json.ticket_created_at }}",
+              "type": "string"
+            },
+            {
+              "id": "74b32be8-7189-436e-95a4-91bf67ce653e",
+              "name": "Severity",
+              "value": "={{ $json.Severity }}",
+              "type": "string"
+            },
+            {
+              "id": "a156e040-d454-48af-849c-268fef8db2f4",
+              "name": "Assigned (To)",
+              "value": "={{ $json[\"Assigned (To)\"] }}",
+              "type": "string"
+            },
+            {
+              "id": "6d4d4961-4b8a-4f17-8995-3acc3a33f5b8",
+              "name": "Sla_Deadline",
+              "value": "={{ $json.Sla_Deadline }}",
+              "type": "string"
+            },
+            {
+              "id": "5ff7ca1e-8608-47ac-a986-1ea2c93674e2",
+              "name": "QR_Code_Url",
+              "value": "={{ $json.QR_Code_Url }}",
+              "type": "string"
+            },
+            {
+              "id": "b8babc84-7b89-4840-a0ef-777c09d64f17",
+              "name": "QR_Code_Url",
+              "value": "={{ $json.QR_Code_Url }}",
+              "type": "string"
+            },
+            {
+              "id": "2ed078e6-b2a8-492c-a6d8-175e826a52c7",
+              "name": "ticket_status",
+              "value": "={{ $json.ticket_status }}",
+              "type": "string"
+            },
+            {
+              "id": "5615e6fb-6bf7-4b61-94c3-1c3d9a26d200",
+              "name": "Is_sla_Overdue",
+              "value": "={{ $json.Is_sla_Overdue }}",
+              "type": "string"
+            },
+            {
+              "id": "014baf8c-172a-4f8a-adb5-94c5b0776338",
+              "name": "Escalation_Level",
+              "value": "={{ $json.Escalation_Level }}",
+              "type": "number"
+            },
+            {
+              "id": "71f91281-5ded-439b-abf3-5313abe6b8bf",
+              "name": "Pic_Email",
+              "value": "={{ $json.Pic_Email }}",
+              "type": "string"
+            },
+            {
+              "id": "fdba66a1-5a1d-4593-b3b3-c02b73094ea9",
+              "name": "Assigned_at",
+              "value": "={{ $json.Assigned_at }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [1120, 800],
+      "id": "6841207f-53ef-4539-ab3f-ce8610fde5c5",
+      "name": "field_tiketing"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "Copy of Quality Control  (Jawaban)",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 211528739,
+          "mode": "list",
+          "cachedResultName": "QC_Tickets",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit#gid=211528739"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": ["TicketID"],
+          "schema": [
+            {
+              "id": "ticket_id",
+              "displayName": "ticket_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Batch Number",
+              "displayName": "Batch Number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Parameter Gagal",
+              "displayName": "Parameter Gagal",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Waktu QC",
+              "displayName": "Waktu QC",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ticket_created_at",
+              "displayName": "ticket_created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Severity",
+              "displayName": "Severity",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Assigned (To)",
+              "displayName": "Assigned (To)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Sla_Deadline",
+              "displayName": "Sla_Deadline",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Pic_Email",
+              "displayName": "Pic_Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "QR_Code_Url",
+              "displayName": "QR_Code_Url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "ticket_status",
+              "displayName": "ticket_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [1344, 800],
+      "id": "325d32af-f640-4b15-b234-6356081826d4",
+      "name": "sheet_ticket",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "F3m9U9RWUPPHyDC3",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('baca_response_form').item.json.processed }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "empty",
+                      "singleValue": true
+                    },
+                    "id": "4d6c519c-ea60-4654-86a2-10bb969ba4bd"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "PROSES"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "SKIP"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.3,
+      "position": [448, 608],
+      "id": "f87be092-e564-43b8-a87e-3785a98578d5",
+      "name": "Switch1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a450e175-1d61-42ba-a776-22db7e059921",
+              "name": "ticket_id",
+              "value": "={{ $json.ticket_id }}",
+              "type": "string"
+            },
+            {
+              "id": "35808c90-37ac-46e4-b1ce-e9731e4e1d56",
+              "name": "ticket_status",
+              "value": "={{ $json.ticket_status }}",
+              "type": "string"
+            },
+            {
+              "id": "bd7e0299-04ef-4ba8-ab9a-026aa0cb4323",
+              "name": "Closed_at",
+              "value": "={{ $json.Closed_at }}",
+              "type": "string"
+            },
+            {
+              "id": "f3119de8-ac7b-435d-9cb5-7f70cb1e2cfb",
+              "name": "Root_Cause",
+              "value": "={{ $json.Root_Cause }}",
+              "type": "string"
+            },
+            {
+              "id": "b78a994b-a35c-4182-8288-59ad70bbbce1",
+              "name": "Corrective_Action",
+              "value": "={{ $json.Corrective_Action }}",
+              "type": "string"
+            },
+            {
+              "id": "6b36730f-e882-4dbe-8d23-1b0f9f674c23",
+              "name": "Assigned (To) Email",
+              "value": "={{ $json[\"Assigned (To) Email\"] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [448, 0],
+      "id": "b22fa2a1-aec5-434b-9b47-c3d03a863c15",
+      "name": "Edit Fields"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "Code1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update row in sheet1": {
+      "main": [
+        [
+          {
+            "node": "Send a text message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code1": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "baca_response_form": {
+      "main": [
+        [
+          {
+            "node": "baca_threshold",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "baca_threshold": {
+      "main": [
+        [
+          {
+            "node": "Switch1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "cek_kesesuaian": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "field_update",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "field_passed",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "field_update1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "field_failed",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "field_tiketing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "field_update": {
+      "main": [
+        [
+          {
+            "node": "update_respons",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "field_update1": {
+      "main": [
+        [
+          {
+            "node": "update_respons1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "field_passed": {
+      "main": [
+        [
+          {
+            "node": "sheet_passed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "field_failed": {
+      "main": [
+        [
+          {
+            "node": "sheet_failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "field_tiketing": {
+      "main": [
+        [
+          {
+            "node": "sheet_ticket",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch1": {
+      "main": [
+        [
+          {
+            "node": "cek_kesesuaian",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "sheet_ticket": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "fafef523-ffb6-4fa0-ba05-1817fb2c16ce",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b1efe8664844ffcc5547269a3c458c51beebdf47202c7e23b580a60993948e8c"
+  },
+  "id": "IHfG-7rzuUqif2GaK4Aky",
+  "tags": []
+}

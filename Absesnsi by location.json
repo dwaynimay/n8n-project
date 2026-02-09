@@ -1,0 +1,1043 @@
+{
+  "name": "Absesnsi by location",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -672,
+        672
+      ],
+      "id": "6bb5a941-6bbb-4216-99a6-3fbcc5d10fe2",
+      "name": "pantau telegram",
+      "webhookId": "GENERATE_NEW_ID",
+      "credentials": {
+        "telegramApi": {
+          "id": "QcFvThThAGSNI8Uo",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "734d6975-430c-45c6-aa64-521088111d8a",
+                    "leftValue": "={{ !!$json.message.text }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "text"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ !!$json.message.location }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    },
+                    "id": "e64af13c-587c-49e7-bad3-e6f58decc34c"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "lokasi"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "Lainnya"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.3,
+      "position": [
+        -448,
+        656
+      ],
+      "id": "15ffa503-9f09-4b82-9be5-51d63b18b9a9",
+      "name": "cek format inputan"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.message.text }}",
+                    "rightValue": "/regist",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "272412ec-e165-4484-b3ba-3b4d028c020a"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "info regist"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "d4976173-54ad-4714-8fe7-04e67a5b2ad5",
+                    "leftValue": "={{ $json.message.text.toLowerCase().includes('nama') && $json.message.text.toLowerCase().includes('nim') }}",
+                    "rightValue": "nama",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "regist"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "info pengguna"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.3,
+      "position": [
+        -224,
+        176
+      ],
+      "id": "964cf5d9-de1b-4c7b-b782-4e7f6501ee7c",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.message.chat.id }}",
+        "text": "=Untuk melakukan Regist dapat mengirmkan kembali Format dibawah:\n\nNama:\nNim:",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "36e5b212-af45-4775-9238-439418ed5329",
+      "name": "kirim info regist",
+      "webhookId": "GENERATE_NEW_ID",
+      "credentials": {
+        "telegramApi": {
+          "id": "QcFvThThAGSNI8Uo",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.message.chat.id }}",
+        "text": "=Halo {{ $('pantau telegram').item.json.message.chat.first_name }}, silakan lakukan /regist jika belum atau dapat mengirimkan lokasi untuk presensi.",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        384
+      ],
+      "id": "eb2820e8-a592-4267-9bc6-1821d64810b1",
+      "name": "kirim info pengguna",
+      "webhookId": "GENERATE_NEW_ID",
+      "credentials": {
+        "telegramApi": {
+          "id": "QcFvThThAGSNI8Uo",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const results = [];\n\nfor (const item of $input.all()) {\n  const text = item.json.message.text || \"\";\n  const username = item.json.message.chat.id || \"Tidak ada id\";\n\n  // Memecah teks per baris agar lebih akurat\n  const lines = text.split('\\n');\n  let namaVal = \"\";\n  let nimVal = \"\";\n\n  lines.forEach(line => {\n    // Mencari baris yang mengandung \"Nama:\" dan mengambil isinya\n    if (line.toLowerCase().startsWith(\"nama:\")) {\n      namaVal = line.split(\":\")[1]?.trim() || \"\";\n    }\n    // Mencari baris yang mengandung \"Nim:\" dan mengambil isinya\n    if (line.toLowerCase().startsWith(\"nim:\")) {\n      nimVal = line.split(\":\")[1]?.trim() || \"\";\n    }\n  });\n\n  // LOGIKA VALIDASI: Status error jika salah satu kosong\n  // Juga error jika namaVal hanya berisi kata \"Nim\" (kasus salah tangkap)\n  let status = \"ok\";\n  if (namaVal === \"\" || nimVal === \"\" || namaVal.toLowerCase() === \"nim\") {\n    status = \"error\";\n  }\n\n  // Output HANYA 4 field sesuai permintaan Anda\n  results.push({\n    json: {\n      status: status,\n      nama: namaVal || \"Kosong\",\n      nim: nimVal || \"Kosong\",\n      username: username\n    }\n  });\n}\n\nreturn results;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        0,
+        192
+      ],
+      "id": "e15b46eb-2a22-4394-898c-f154f2e7dca8",
+      "name": "parsing data"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "2a9c16f9-4224-4410-8ddd-a6e84207b4f1",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "ok",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        224,
+        192
+      ],
+      "id": "fe3cff43-7086-418a-842d-9ffd04cca01e",
+      "name": "cek status"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('pantau telegram').item.json.message.chat.id }}",
+        "text": "=Halo {{ $('pantau telegram').item.json.message.chat.first_name }}, tolong kirimkan format regist dengan benar",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        448,
+        288
+      ],
+      "id": "e973cbad-e092-47a9-a7e7-2f3ec6a97903",
+      "name": "kirim regist error",
+      "webhookId": "GENERATE_NEW_ID",
+      "credentials": {
+        "telegramApi": {
+          "id": "QcFvThThAGSNI8Uo",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "34b0e64f-62d7-43ff-94a4-b5c6f2046095",
+              "name": "nama",
+              "value": "={{ $('parsing data').item.json.nama }}",
+              "type": "string"
+            },
+            {
+              "id": "12d2c661-62a1-4b23-b89e-cb9e754b812f",
+              "name": "nim",
+              "value": "={{ $('parsing data').item.json.nim }}",
+              "type": "string"
+            },
+            {
+              "id": "ecf5b818-52b4-4394-8563-d9e9c37a2296",
+              "name": "username",
+              "value": "={{ $('parsing data').item.json.username }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        448,
+        96
+      ],
+      "id": "fd3ec785-b5f1-4a46-bdf8-5251ffb19b34",
+      "name": "maping kolom"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "Absensi",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "username"
+          ],
+          "schema": [
+            {
+              "id": "nama",
+              "displayName": "nama",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "nim",
+              "displayName": "nim",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "username",
+              "displayName": "username",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        672,
+        96
+      ],
+      "id": "356d7f7e-5f7e-4e17-89f9-4d46e3b4f5df",
+      "name": "tambah/ubah data",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "F3m9U9RWUPPHyDC3",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('pantau telegram').item.json.message.chat.id }}",
+        "text": "=Yeyy! Kamu sudah berhasil melakukan Regist.\n\nUntuk melakukan absensi silkan kirim lokasi.",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        896,
+        96
+      ],
+      "id": "46ca2200-f93e-4384-9d26-36f9b638bc5b",
+      "name": "kirim sukses regist",
+      "webhookId": "g",
+      "credentials": {
+        "telegramApi": {
+          "id": "QcFvThThAGSNI8Uo",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('pantau telegram').item.json.message.chat.id }}",
+        "text": "=Tidak mengenali jenis inputan.\n\nHanya menerima inputan text atau lokasi.",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -224,
+        864
+      ],
+      "id": "83533174-4ad9-48d2-a14d-2f701fec89a2",
+      "name": "kirim error inputan",
+      "webhookId": "GENERATE_NEW_ID",
+      "credentials": {
+        "telegramApi": {
+          "id": "QcFvThThAGSNI8Uo",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b54ebeff-16f5-4fab-b7f3-a0b28f2e9cc9",
+              "name": "username",
+              "value": "={{ $json.message.chat.id }}",
+              "type": "number"
+            },
+            {
+              "id": "7f5dd83e-84db-4241-a642-34d13019991c",
+              "name": "latitude",
+              "value": "={{ $json.message.location.latitude }}",
+              "type": "number"
+            },
+            {
+              "id": "5a124a98-fd70-4dce-a5df-d4c80725d135",
+              "name": "longitude",
+              "value": "={{ $json.message.location.longitude }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        0,
+        576
+      ],
+      "id": "9e4af887-1b51-441d-9004-aa6d002c3c59",
+      "name": "maping lokasi"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.message.chat.id }}",
+                    "rightValue": ID_TEACHER,
+                    "operator": {
+                      "type": "number",
+                      "operation": "equals"
+                    },
+                    "id": "c14aa847-9240-4cae-b74b-20dc43b41d57"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "teacher"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "student"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.3,
+      "position": [
+        -224,
+        672
+      ],
+      "id": "b4bd13ed-a991-4265-adba-557ce80a9ba7",
+      "name": "cek pengguna"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "7f5dd83e-84db-4241-a642-34d13019991c",
+              "name": "latitude",
+              "value": "={{ $json.message.location.latitude }}",
+              "type": "number"
+            },
+            {
+              "id": "5a124a98-fd70-4dce-a5df-d4c80725d135",
+              "name": "longitude",
+              "value": "={{ $json.message.location.longitude }}",
+              "type": "number"
+            },
+            {
+              "id": "37797b7c-9959-4d25-ad09-72befe885beb",
+              "name": "username",
+              "value": "={{ $json.message.chat.id }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        0,
+        768
+      ],
+      "id": "5a231cdc-a31d-4141-9ff4-0b2de4bc5767",
+      "name": "maping lokasi1"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "Absensi ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        224,
+        576
+      ],
+      "id": "45aad7f1-548f-41cc-9aaf-0a7840ddc0f4",
+      "name": "tambah/ubah data1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "F3m9U9RWUPPHyDC3",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('pantau telegram').item.json.message.chat.id }}",
+        "text": "=Teacher: \nLokasi berhasil di tambahkan\nlatitude: {{ $json.latitude }}\nlongitude: {{ $json.longitude }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        448,
+        576
+      ],
+      "id": "f4384b7d-2057-492a-9908-4689ef0cd2bd",
+      "name": "kirim ke teacher",
+      "webhookId": "GENERATE_NEW_ID",
+      "credentials": {
+        "telegramApi": {
+          "id": "QcFvThThAGSNI8Uo",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "Absensi",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "username",
+              "lookupValue": "ID_TEACHER"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        224,
+        768
+      ],
+      "id": "d7939f09-d528-4fa6-a81e-da8b79212cfa",
+      "name": "ambil data lokasi teacher",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "F3m9U9RWUPPHyDC3",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Konfigurasi Radius (dalam meter)\nconst RADIUS_MAKSIMAL = 50; \n\nconst results = [];\n\n// 1. Ambil data lokasi student dari node 'maping lokasi1'\nconst studentLat = $('maping lokasi1').first().json.latitude;\nconst studentLon = $('maping lokasi1').first().json.longitude;\n\n// 2. Fungsi Haversine untuk menghitung jarak (dalam meter)\nfunction hitungJarak(lat1, lon1, lat2, lon2) {\n    const R = 6371e3; // Jari-jari bumi dalam meter\n    const phi1 = lat1 * Math.PI / 180;\n    const phi2 = lat2 * Math.PI / 180;\n    const deltaPhi = (lat2 - lat1) * Math.PI / 180;\n    const deltaLambda = (lon2 - lon1) * Math.PI / 180;\n\n    const a = Math.sin(deltaPhi / 2) * Math.sin(deltaPhi / 2) +\n              Math.cos(phi1) * Math.cos(phi2) *\n              Math.sin(deltaLambda / 2) * Math.sin(deltaLambda / 2);\n    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));\n\n    return R * c; // Hasil dalam meter\n}\n\n// 3. Loop data teacher dari input (Google Sheets)\nfor (const item of $input.all()) {\n    const teacherLat = item.json.latitude;\n    const teacherLon = item.json.longitude;\n\n    const jarak = hitungJarak(studentLat, studentLon, teacherLat, teacherLon);\n    \n    // Tentukan status: true jika di dalam radius, false jika di luar\n    const isWithinRadius = jarak <= RADIUS_MAKSIMAL;\n\n    results.push({\n        json: {\n            kehadiran : isWithinRadius,\n            jarak_meter: Math.round(jarak),\n            radius_batas: RADIUS_MAKSIMAL,\n            // Teruskan data identitas untuk kebutuhan node selanjutnya\n            username: $('maping lokasi1').first().json.username,\n            nama: item.json.nama,\n            nim: item.json.nim\n        }\n    });\n}\n\nreturn results;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        768
+      ],
+      "id": "9f98365e-fd8f-42a7-bd17-e369c95810d7",
+      "name": "bandingkan lokasi"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('pantau telegram').item.json.message.chat.id }}",
+        "text": "=Student:\nKehadiran berhasil diproses.\n\nStatus: {{ $('bandingkan lokasi').item.json.kehadiran ? \"✅ Hadir\" : \"❌ Tidak Hadir (Di luar radius)\" }}\nJarak: {{ $('bandingkan lokasi').item.json.jarak_meter }} meter",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1120,
+        768
+      ],
+      "id": "3c5cab5c-0a6d-4122-9e48-1d7643b4fb37",
+      "name": "kirim ke student",
+      "webhookId": "GENERATE_NEW_ID",
+      "credentials": {
+        "telegramApi": {
+          "id": "QcFvThThAGSNI8Uo",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "Absensi",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "username"
+          ],
+          "schema": [
+            {
+              "id": "nama",
+              "displayName": "nama",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "nim",
+              "displayName": "nim",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "username",
+              "displayName": "username",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "latitude",
+              "displayName": "latitude",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "longitude",
+              "displayName": "longitude",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "kehadiran",
+              "displayName": "kehadiran",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        896,
+        768
+      ],
+      "id": "780164fc-a040-4607-ae32-460969cb448e",
+      "name": "tambah/ubah data absensi",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "F3m9U9RWUPPHyDC3",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e3fac9ef-7ee7-4755-972f-eee793cb7d78",
+              "name": "username",
+              "value": "={{ $json.username }}",
+              "type": "number"
+            },
+            {
+              "id": "310e2d0e-30e0-4246-894d-cfc5539e03c9",
+              "name": "kehadiran",
+              "value": "={{ $json.kehadiran }}",
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        672,
+        768
+      ],
+      "id": "04441cfc-a76d-4770-ac1c-52d47dfffadf",
+      "name": "Edit Fields"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "pantau telegram": {
+      "main": [
+        [
+          {
+            "node": "cek format inputan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "cek format inputan": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "cek pengguna",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "kirim error inputan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "kirim info regist",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "parsing data",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "kirim info pengguna",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "parsing data": {
+      "main": [
+        [
+          {
+            "node": "cek status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "cek status": {
+      "main": [
+        [
+          {
+            "node": "maping kolom",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "kirim regist error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "maping kolom": {
+      "main": [
+        [
+          {
+            "node": "tambah/ubah data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "tambah/ubah data": {
+      "main": [
+        [
+          {
+            "node": "kirim sukses regist",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "cek pengguna": {
+      "main": [
+        [
+          {
+            "node": "maping lokasi",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "maping lokasi1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "maping lokasi": {
+      "main": [
+        [
+          {
+            "node": "tambah/ubah data1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "tambah/ubah data1": {
+      "main": [
+        [
+          {
+            "node": "kirim ke teacher",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "maping lokasi1": {
+      "main": [
+        [
+          {
+            "node": "ambil data lokasi teacher",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ambil data lokasi teacher": {
+      "main": [
+        [
+          {
+            "node": "bandingkan lokasi",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "bandingkan lokasi": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "tambah/ubah data absensi": {
+      "main": [
+        [
+          {
+            "node": "kirim ke student",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "tambah/ubah data absensi",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "570bacd1-4e3c-405c-9c61-294e9d6cf075",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b1efe8664844ffcc5547269a3c458c51beebdf47202c7e23b580a60993948e8c"
+  },
+  "id": "t7V0KE4pUDK83FDAJ3wMZ",
+  "tags": []
+}
